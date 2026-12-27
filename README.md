@@ -8,9 +8,10 @@ Plain HTML, CSS and JavaScript, with no build step.
 |---|---|
 | `index.html`, `projects.html`, `about.html`, `experience.html`, `contact.html` | The main pages |
 | `projects/` | One page for each project |
-| `img/photo.jpg` | Your photo. Add a square picture with exactly this name and it shows on the home and about pages |
+| `img/photo.jpg` | Your photo. Add an upright picture with exactly this name and it shows on the about page |
 | `css/style.css` | The look. Colours are at the top |
-| `js/site.js` | The hand on the home page and the contact form |
+| `js/site.js` | Heading animation, menu, SmartBot and the contact form |
+| `js/dots.js` | The dots that fly into shapes. Each shape is a short drawing near the top |
 | `js/firebase-config.js` | Your Firebase keys |
 | `js/backend.js` | Saves messages and counts high fives |
 | `firestore.rules` | Who may read and write in the database |
@@ -39,6 +40,10 @@ npm install -g firebase-tools
 firebase login
 firebase deploy --project YOUR_PROJECT_ID
 ```
+
+## After you change CSS or JavaScript
+
+Raise the number in `?v=4` in the HTML files, so browsers fetch the new version.
 
 ## Credits
 
