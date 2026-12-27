@@ -1,961 +1,240 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-<title>Zahid Kazim — AI Developer & ML Engineer</title>
-<link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Cabinet+Grotesk:wght@300;400;500;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
-<style>
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:root{
-  --bg:#060608;
-  --bg2:#0d0d10;
-  --card:#111116;
-  --card2:#16161c;
-  --border:rgba(255,255,255,0.06);
-  --border2:rgba(255,255,255,0.12);
-  --text:#eeeef0;
-  --muted:#52525e;
-  --muted2:#8888a0;
-  --accent:#6ee7b7;
-  --accent-dim:rgba(110,231,183,0.08);
-  --accent-glow:rgba(110,231,183,0.2);
-  --gold:#f59e0b;
-  --blue:#60a5fa;
-  --pink:#f472b6;
-  --r:font-family:'Cabinet Grotesk',sans-serif;
-  --d:font-family:'Clash Display',sans-serif;
-  --m:font-family:'JetBrains Mono',monospace;
-}
-html{scroll-behavior:smooth}
-body{
-  background:var(--bg);
-  color:var(--text);
-  font-family:'Cabinet Grotesk',sans-serif;
-  font-size:16px;
-  line-height:1.7;
-  overflow-x:hidden;
-  cursor:none;
-}
-
-/* CUSTOM CURSOR */
-#cursor{
-  position:fixed;width:12px;height:12px;
-  background:var(--accent);border-radius:50%;
-  pointer-events:none;z-index:9999;
-  transform:translate(-50%,-50%);
-  transition:transform 0.1s,width 0.3s,height 0.3s,background 0.3s;
-  mix-blend-mode:difference;
-}
-#cursor-ring{
-  position:fixed;width:40px;height:40px;
-  border:1px solid rgba(110,231,183,0.4);border-radius:50%;
-  pointer-events:none;z-index:9998;
-  transform:translate(-50%,-50%);
-  transition:transform 0.15s ease-out,width 0.3s,height 0.3s,opacity 0.3s;
-}
-body:hover #cursor{opacity:1}
-
-/* NOISE TEXTURE */
-body::before{
-  content:'';position:fixed;inset:0;
-  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
-  pointer-events:none;z-index:1;opacity:0.4;
-}
-
-/* NAV */
-nav{
-  position:fixed;top:0;left:0;right:0;z-index:500;
-  padding:0 4rem;height:70px;
-  display:flex;align-items:center;justify-content:space-between;
-  background:rgba(6,6,8,0.7);
-  backdrop-filter:blur(24px) saturate(180%);
-  border-bottom:1px solid var(--border);
-}
-.nav-logo{
-  font-family:'Clash Display',sans-serif;
-  font-weight:700;font-size:1.2rem;
-  letter-spacing:-0.03em;
-  display:flex;align-items:center;gap:6px;
-}
-.nav-logo .dot{
-  width:8px;height:8px;border-radius:50%;
-  background:var(--accent);
-  display:inline-block;
-  animation:pulse 2s ease infinite;
-}
-@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.5;transform:scale(0.8)}}
-.nav-links{display:flex;align-items:center;gap:2.5rem}
-.nav-links a{
-  color:var(--muted2);text-decoration:none;
-  font-size:13px;letter-spacing:0.05em;
-  font-family:'JetBrains Mono',monospace;
-  transition:color 0.2s;position:relative;
-}
-.nav-links a::after{
-  content:'';position:absolute;bottom:-2px;left:0;right:0;height:1px;
-  background:var(--accent);transform:scaleX(0);
-  transition:transform 0.3s ease;transform-origin:right;
-}
-.nav-links a:hover{color:var(--text)}
-.nav-links a:hover::after{transform:scaleX(1);transform-origin:left}
-.nav-cta{
-  padding:0.5rem 1.2rem;
-  border:1px solid var(--border2);border-radius:100px;
-  background:var(--accent-dim);color:var(--accent)!important;
-  font-size:12px!important;
-  transition:background 0.2s,border-color 0.2s!important;
-}
-.nav-cta:hover{background:rgba(110,231,183,0.15)!important;border-color:var(--accent)!important}
-.nav-cta::after{display:none!important}
-
-/* CANVAS PARTICLES */
-#particles-canvas{
-  position:fixed;inset:0;pointer-events:none;z-index:0;
-}
-
-/* HERO */
-.hero{
-  min-height:100vh;
-  display:flex;flex-direction:column;justify-content:center;
-  padding:8rem 4rem 4rem;
-  position:relative;z-index:2;
-}
-.hero-eyebrow{
-  display:flex;align-items:center;gap:12px;
-  margin-bottom:2rem;
-}
-.eyebrow-badge{
-  display:flex;align-items:center;gap:8px;
-  padding:6px 14px;border-radius:100px;
-  border:1px solid rgba(110,231,183,0.25);
-  background:rgba(110,231,183,0.06);
-  font-family:'JetBrains Mono',monospace;
-  font-size:11px;color:var(--accent);letter-spacing:0.1em;
-}
-.status-dot{
-  width:6px;height:6px;border-radius:50%;
-  background:var(--accent);
-  animation:pulse 2s ease infinite;
-}
-.hero-title{
-  font-family:'Clash Display',sans-serif;
-  font-weight:700;
-  font-size:clamp(3.5rem,9vw,7rem);
-  line-height:0.95;letter-spacing:-0.04em;
-  margin-bottom:1.5rem;
-}
-.hero-title .name-line{
-  display:block;
-  background:linear-gradient(135deg,#eeeef0 0%,#8888a0 100%);
-  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
-  background-clip:text;
-}
-.hero-title .role-line{
-  display:block;
-  background:linear-gradient(135deg,var(--accent) 0%,var(--blue) 60%,var(--pink) 100%);
-  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
-  background-clip:text;
-}
-.hero-sub{
-  max-width:560px;
-  font-size:1.05rem;color:var(--muted2);
-  line-height:1.8;margin-bottom:3rem;
-  font-weight:300;
-}
-.hero-actions{display:flex;align-items:center;gap:1.2rem;flex-wrap:wrap}
-.btn-main{
-  display:inline-flex;align-items:center;gap:8px;
-  padding:0.85rem 2rem;border-radius:100px;
-  background:var(--accent);color:#060608;
-  font-family:'JetBrains Mono',monospace;
-  font-size:13px;font-weight:500;letter-spacing:0.03em;
-  text-decoration:none;border:none;cursor:none;
-  transition:transform 0.2s,box-shadow 0.2s;
-  box-shadow:0 0 0 0 var(--accent-glow);
-}
-.btn-main:hover{
-  transform:translateY(-2px);
-  box-shadow:0 8px 30px var(--accent-glow);
-}
-.btn-main svg{transition:transform 0.2s}
-.btn-main:hover svg{transform:translate(3px,-3px)}
-.btn-outline{
-  display:inline-flex;align-items:center;gap:8px;
-  padding:0.85rem 2rem;border-radius:100px;
-  border:1px solid var(--border2);
-  color:var(--muted2);
-  font-family:'JetBrains Mono',monospace;
-  font-size:13px;letter-spacing:0.03em;
-  text-decoration:none;cursor:none;
-  transition:border-color 0.2s,color 0.2s,background 0.2s;
-}
-.btn-outline:hover{border-color:var(--border2);color:var(--text);background:rgba(255,255,255,0.04)}
-
-/* HERO METRICS */
-.hero-metrics{
-  display:flex;gap:3rem;margin-top:5rem;
-  padding-top:3rem;border-top:1px solid var(--border);
-}
-.metric{}
-.metric-val{
-  font-family:'Clash Display',sans-serif;
-  font-size:2.2rem;font-weight:700;
-  letter-spacing:-0.04em;
-  background:linear-gradient(135deg,var(--text) 0%,var(--muted2) 100%);
-  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
-  background-clip:text;
-}
-.metric-val span{color:var(--accent);-webkit-text-fill-color:var(--accent)}
-.metric-label{font-size:12px;color:var(--muted);letter-spacing:0.08em;text-transform:uppercase;margin-top:2px}
-
-/* SCROLL INDICATOR */
-.scroll-hint{
-  position:absolute;bottom:3rem;left:4rem;
-  display:flex;align-items:center;gap:12px;
-  font-family:'JetBrains Mono',monospace;
-  font-size:11px;color:var(--muted);letter-spacing:0.1em;
-}
-.scroll-line{
-  width:40px;height:1px;background:var(--muted);
-  animation:scrollAnim 2s ease infinite;
-}
-@keyframes scrollAnim{0%{width:40px;opacity:1}50%{width:60px;opacity:0.5}100%{width:40px;opacity:1}}
-
-/* SECTION WRAPPER */
-.section-wrap{max-width:1100px;margin:0 auto;padding:6rem 4rem;position:relative;z-index:2}
-.section-head{margin-bottom:3.5rem}
-.section-eyebrow{
-  font-family:'JetBrains Mono',monospace;
-  font-size:11px;letter-spacing:0.2em;
-  color:var(--accent);text-transform:uppercase;
-  margin-bottom:1rem;
-  display:flex;align-items:center;gap:10px;
-}
-.section-eyebrow::before{content:'';width:20px;height:1px;background:var(--accent)}
-.section-title{
-  font-family:'Clash Display',sans-serif;
-  font-weight:700;font-size:clamp(2rem,4vw,3rem);
-  letter-spacing:-0.04em;line-height:1;
-}
-
-/* DIVIDER */
-.divider{
-  max-width:1100px;margin:0 auto;
-  height:1px;background:linear-gradient(90deg,transparent,var(--border2),transparent);
-}
-
-/* ABOUT */
-.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center}
-.about-text p{color:var(--muted2);line-height:1.9;margin-bottom:1.2rem;font-size:1rem}
-.about-text p strong{color:var(--text);font-weight:500}
-.about-highlight{
-  margin-top:2rem;padding:1.5rem;
-  background:var(--card);border:1px solid var(--border);
-  border-radius:12px;border-left:3px solid var(--accent);
-}
-.about-highlight p{color:var(--muted2);font-size:14px;margin:0;line-height:1.7}
-.about-highlight strong{color:var(--accent)}
-.about-visual{
-  position:relative;display:flex;align-items:center;justify-content:center;
-}
-.avatar-ring{
-  position:relative;width:280px;height:280px;
-}
-.avatar-bg{
-  position:absolute;inset:0;border-radius:50%;
-  background:conic-gradient(var(--accent),var(--blue),var(--pink),var(--accent));
-  animation:spin 8s linear infinite;
-  padding:2px;
-}
-.avatar-inner{
-  position:absolute;inset:2px;border-radius:50%;
-  background:var(--bg);display:flex;align-items:center;justify-content:center;
-  flex-direction:column;gap:8px;
-}
-@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
-.avatar-initials{
-  font-family:'Clash Display',sans-serif;
-  font-size:4rem;font-weight:700;
-  background:linear-gradient(135deg,var(--accent),var(--blue));
-  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
-  background-clip:text;
-}
-.avatar-tag{
-  font-family:'JetBrains Mono',monospace;
-  font-size:11px;color:var(--muted);letter-spacing:0.1em;
-}
-.floating-badge{
-  position:absolute;
-  background:var(--card2);border:1px solid var(--border2);
-  border-radius:10px;padding:10px 14px;
-  font-family:'JetBrains Mono',monospace;font-size:11px;
-  display:flex;align-items:center;gap:8px;
-  animation:float 3s ease-in-out infinite;
-  white-space:nowrap;
-}
-.floating-badge.b1{top:10px;right:-20px;animation-delay:0s}
-.floating-badge.b2{bottom:30px;left:-30px;animation-delay:1.5s}
-.badge-icon{font-size:16px}
-.badge-text{color:var(--muted2)}
-.badge-val{color:var(--accent);font-weight:500}
-@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
-
-/* SKILLS */
-.skills-container{display:flex;flex-direction:column;gap:2rem}
-.skill-category{}
-.skill-cat-label{
-  font-family:'JetBrains Mono',monospace;
-  font-size:11px;color:var(--muted);letter-spacing:0.15em;
-  text-transform:uppercase;margin-bottom:1rem;
-}
-.skill-pills{display:flex;flex-wrap:wrap;gap:8px}
-.skill-tag{
-  display:flex;align-items:center;gap:8px;
-  padding:8px 16px;border-radius:100px;
-  background:var(--card);border:1px solid var(--border);
-  font-size:13px;color:var(--muted2);
-  transition:all 0.25s;cursor:default;
-  font-family:'Cabinet Grotesk',sans-serif;font-weight:500;
-}
-.skill-tag:hover{
-  border-color:var(--accent);color:var(--text);
-  background:var(--accent-dim);transform:translateY(-2px);
-}
-.skill-tag .sk-dot{
-  width:6px;height:6px;border-radius:50%;flex-shrink:0;
-}
-.sk-green{background:var(--accent)}
-.sk-blue{background:var(--blue)}
-.sk-pink{background:var(--pink)}
-.sk-gold{background:var(--gold)}
-
-/* EXPERIENCE TIMELINE */
-.timeline{position:relative;padding-left:2rem}
-.timeline::before{
-  content:'';position:absolute;left:0;top:0;bottom:0;
-  width:1px;background:linear-gradient(to bottom,transparent,var(--border2),var(--border2),transparent);
-}
-.tl-item{
-  position:relative;margin-bottom:3rem;padding-left:2.5rem;
-}
-.tl-item:last-child{margin-bottom:0}
-.tl-dot{
-  position:absolute;left:-2.5rem;top:6px;
-  width:12px;height:12px;border-radius:50%;
-  background:var(--bg);border:2px solid var(--accent);
-  transition:background 0.2s;
-}
-.tl-item:hover .tl-dot{background:var(--accent)}
-.tl-card{
-  background:var(--card);border:1px solid var(--border);
-  border-radius:16px;padding:1.75rem;
-  transition:border-color 0.25s,transform 0.25s,box-shadow 0.25s;
-}
-.tl-card:hover{
-  border-color:var(--border2);
-  transform:translateX(4px);
-  box-shadow:0 8px 40px rgba(0,0,0,0.4);
-}
-.tl-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1rem;gap:1rem;flex-wrap:wrap}
-.tl-role{
-  font-family:'Clash Display',sans-serif;
-  font-weight:600;font-size:1.15rem;letter-spacing:-0.02em;
-  margin-bottom:4px;
-}
-.tl-company{
-  display:flex;align-items:center;gap:8px;
-  font-size:13px;color:var(--muted2);
-}
-.tl-company-name{color:var(--accent);font-weight:500}
-.tl-meta{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
-.tl-date{
-  font-family:'JetBrains Mono',monospace;
-  font-size:11px;color:var(--muted);letter-spacing:0.05em;
-  white-space:nowrap;
-}
-.tl-badge{
-  padding:3px 10px;border-radius:100px;
-  font-family:'JetBrains Mono',monospace;font-size:10px;
-  letter-spacing:0.08em;white-space:nowrap;
-}
-.badge-current{background:rgba(110,231,183,0.12);color:var(--accent);border:1px solid rgba(110,231,183,0.25)}
-.badge-intern{background:rgba(96,165,250,0.1);color:var(--blue);border:1px solid rgba(96,165,250,0.2)}
-.badge-freelance{background:rgba(245,158,11,0.1);color:var(--gold);border:1px solid rgba(245,158,11,0.2)}
-.tl-bullets{list-style:none;display:flex;flex-direction:column;gap:0.5rem}
-.tl-bullets li{
-  color:var(--muted2);font-size:14px;
-  padding-left:1.2rem;position:relative;line-height:1.6;
-}
-.tl-bullets li::before{
-  content:'';position:absolute;left:0;top:9px;
-  width:5px;height:1px;background:var(--accent);
-}
-
-/* PROJECTS */
-.projects-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1.5rem}
-.project-card{
-  background:var(--card);border:1px solid var(--border);
-  border-radius:20px;padding:2rem;
-  position:relative;overflow:hidden;
-  transition:border-color 0.3s,transform 0.3s,box-shadow 0.3s;
-  cursor:none;
-}
-.project-card::before{
-  content:'';position:absolute;inset:0;
-  background:radial-gradient(circle at 0% 0%,var(--accent-dim),transparent 60%);
-  opacity:0;transition:opacity 0.4s;
-}
-.project-card:hover{
-  border-color:var(--border2);
-  transform:translateY(-4px);
-  box-shadow:0 20px 60px rgba(0,0,0,0.5);
-}
-.project-card:hover::before{opacity:1}
-.project-card:nth-child(2)::before{background:radial-gradient(circle at 0% 0%,rgba(96,165,250,0.08),transparent 60%)}
-.project-card:nth-child(3)::before{background:radial-gradient(circle at 0% 0%,rgba(244,114,182,0.08),transparent 60%)}
-.project-card:nth-child(4)::before{background:radial-gradient(circle at 0% 0%,rgba(245,158,11,0.08),transparent 60%)}
-.project-num{
-  font-family:'JetBrains Mono',monospace;
-  font-size:11px;color:var(--muted);letter-spacing:0.1em;
-  margin-bottom:1.5rem;display:flex;align-items:center;justify-content:space-between;
-}
-.project-arrow{
-  width:28px;height:28px;border-radius:50%;
-  border:1px solid var(--border);
-  display:flex;align-items:center;justify-content:center;
-  color:var(--muted);font-size:14px;
-  transition:all 0.25s;
-}
-.project-card:hover .project-arrow{
-  background:var(--accent);border-color:var(--accent);color:#060608;
-  transform:rotate(45deg);
-}
-.project-name{
-  font-family:'Clash Display',sans-serif;
-  font-weight:600;font-size:1.25rem;letter-spacing:-0.03em;
-  margin-bottom:0.75rem;
-}
-.project-desc{color:var(--muted2);font-size:13.5px;line-height:1.7;margin-bottom:1.5rem}
-.project-tags{display:flex;flex-wrap:wrap;gap:6px}
-.ptag{
-  padding:4px 10px;border-radius:6px;
-  background:rgba(255,255,255,0.04);border:1px solid var(--border);
-  font-family:'JetBrains Mono',monospace;font-size:10px;
-  color:var(--muted);letter-spacing:0.05em;
-}
-.project-accent-bar{
-  position:absolute;top:0;left:2rem;right:2rem;height:2px;
-  border-radius:0 0 4px 4px;
-  background:linear-gradient(90deg,var(--accent),var(--blue));
-  transform:scaleX(0);transform-origin:left;
-  transition:transform 0.4s ease;
-}
-.project-card:hover .project-accent-bar{transform:scaleX(1)}
-
-/* EDUCATION & CERT */
-.cred-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
-.cred-card{
-  background:var(--card);border:1px solid var(--border);
-  border-radius:20px;padding:2rem;
-  transition:border-color 0.25s,transform 0.25s;
-  position:relative;overflow:hidden;
-}
-.cred-card::after{
-  content:'';position:absolute;top:0;left:0;right:0;height:1px;
-  background:linear-gradient(90deg,transparent,var(--accent),transparent);
-  opacity:0;transition:opacity 0.3s;
-}
-.cred-card:hover{border-color:var(--border2);transform:translateY(-3px)}
-.cred-card:hover::after{opacity:1}
-.cred-icon-wrap{
-  width:52px;height:52px;border-radius:14px;
-  background:var(--accent-dim);border:1px solid rgba(110,231,183,0.2);
-  display:flex;align-items:center;justify-content:center;
-  font-size:24px;margin-bottom:1.25rem;
-}
-.cred-title{
-  font-family:'Clash Display',sans-serif;
-  font-weight:600;font-size:1.05rem;letter-spacing:-0.02em;
-  margin-bottom:0.4rem;
-}
-.cred-sub{font-size:13px;color:var(--muted2);margin-bottom:0.3rem}
-.cred-meta{
-  font-family:'JetBrains Mono',monospace;
-  font-size:11px;color:var(--muted);letter-spacing:0.05em;
-}
-
-/* CONTACT */
-.contact-section{
-  padding:6rem 4rem;max-width:1100px;margin:0 auto;
-  position:relative;z-index:2;
-}
-.contact-inner{
-  background:var(--card);border:1px solid var(--border);
-  border-radius:28px;padding:4rem;
-  position:relative;overflow:hidden;
-  text-align:center;
-}
-.contact-glow{
-  position:absolute;top:-100px;left:50%;transform:translateX(-50%);
-  width:400px;height:400px;border-radius:50%;
-  background:radial-gradient(circle,rgba(110,231,183,0.08),transparent 70%);
-  pointer-events:none;
-}
-.contact-inner .section-eyebrow{justify-content:center}
-.contact-title{
-  font-family:'Clash Display',sans-serif;
-  font-weight:700;font-size:clamp(2rem,4vw,3rem);
-  letter-spacing:-0.04em;margin-bottom:1rem;
-}
-.contact-sub{color:var(--muted2);font-size:1rem;margin-bottom:3rem;max-width:480px;margin-inline:auto;margin-bottom:3rem}
-.contact-links{display:flex;justify-content:center;gap:1rem;flex-wrap:wrap}
-.contact-link{
-  display:flex;align-items:center;gap:10px;
-  padding:0.9rem 1.6rem;border-radius:14px;
-  background:rgba(255,255,255,0.03);border:1px solid var(--border);
-  color:var(--muted2);text-decoration:none;
-  font-size:13px;font-family:'JetBrains Mono',monospace;
-  transition:all 0.25s;
-}
-.contact-link:hover{
-  border-color:var(--accent);color:var(--accent);
-  background:var(--accent-dim);transform:translateY(-2px);
-}
-.contact-link .cl-icon{font-size:16px}
-
-/* FOOTER */
-footer{
-  border-top:1px solid var(--border);
-  padding:2.5rem 4rem;
-  display:flex;align-items:center;justify-content:space-between;
-  position:relative;z-index:2;
-}
-.footer-left{
-  font-family:'JetBrains Mono',monospace;
-  font-size:11px;color:var(--muted);letter-spacing:0.05em;
-}
-.footer-right{
-  font-family:'JetBrains Mono',monospace;
-  font-size:11px;color:var(--muted);letter-spacing:0.05em;
-}
-
-/* REVEAL */
-.reveal{opacity:0;transform:translateY(28px);transition:opacity 0.7s ease,transform 0.7s ease}
-.reveal.on{opacity:1;transform:translateY(0)}
-.reveal-delay-1{transition-delay:0.1s}
-.reveal-delay-2{transition-delay:0.2s}
-.reveal-delay-3{transition-delay:0.3s}
-
-/* HERO ANIMATIONS */
-@keyframes fadeSlide{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
-.hero-eyebrow{animation:fadeSlide 0.7s ease 0.1s both}
-.hero-title{animation:fadeSlide 0.7s ease 0.25s both}
-.hero-sub{animation:fadeSlide 0.7s ease 0.4s both}
-.hero-actions{animation:fadeSlide 0.7s ease 0.55s both}
-.hero-metrics{animation:fadeSlide 0.7s ease 0.7s both}
-.scroll-hint{animation:fadeSlide 0.7s ease 0.9s both}
-
-@media(max-width:768px){
-  nav{padding:0 1.5rem}
-  .nav-links{display:none}
-  .hero,.section-wrap,.contact-section{padding-left:1.5rem;padding-right:1.5rem}
-  .hero-title{font-size:3rem}
-  .hero-metrics{gap:1.5rem}
-  .about-grid,.projects-grid,.cred-grid{grid-template-columns:1fr}
-  .contact-inner{padding:2rem 1.5rem}
-  footer{flex-direction:column;gap:1rem;text-align:center;padding:2rem 1.5rem}
-  .scroll-hint{display:none}
-  body{cursor:auto}
-  #cursor,#cursor-ring{display:none}
-}
-</style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Zahid Kazim, AI developer</title>
+<meta name="description" content="Zahid Kazim is an AI developer and Computer Science student in Rawalpindi, Pakistan. Machine learning, AI agents, computer vision and Flutter apps.">
+<link rel="canonical" href="https://zahidkazim110.github.io/portfolio/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Zahid Kazim, AI developer">
+<meta property="og:description" content="Machine learning, AI agents, computer vision and Flutter apps. See my projects or write to me.">
+<meta property="og:url" content="https://zahidkazim110.github.io/portfolio/">
+<meta property="og:image" content="https://zahidkazim110.github.io/portfolio/img/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Zahid Kazim, AI developer, beside a drawn hand with tracking points on it">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffc83d">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="preload" href="fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<!-- AdSense: paste the script that Google gives you on the line below, only after you have an AdSense account. -->
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Person","name":"Zahid Kazim","jobTitle":"AI Developer","email":"mailto:zahidkazim8@gmail.com","url":"https://zahidkazim110.github.io/portfolio/","address":{"@type":"PostalAddress","addressLocality":"Rawalpindi","addressCountry":"PK"},"affiliation":{"@type":"CollegeOrUniversity","name":"Iqra University, Islamabad"},"sameAs":["https://github.com/zahidkazim110","https://www.linkedin.com/in/zahid-kulachi-abb0ab30a"]}
+</script>
 </head>
 <body>
+<a class="skip" href="#projects">Skip to projects</a>
 
-<div id="cursor"></div>
-<div id="cursor-ring"></div>
-<canvas id="particles-canvas"></canvas>
-
-<!-- NAV -->
-<nav>
-  <div class="nav-logo">
-    <div class="dot"></div>
-    Zahid Kazim
-  </div>
-  <div class="nav-links">
-    <a href="#about">About</a>
-    <a href="#skills">Skills</a>
-    <a href="#experience">Experience</a>
+<header class="top">
+  <a class="logo" href="#home">Zahid Kazim</a>
+  <nav aria-label="Main">
     <a href="#projects">Projects</a>
-    <a href="https://www.linkedin.com/in/zahid-kulachi-abb0ab30a" target="_blank" rel="noopener">LinkedIn</a>
-    <a href="#contact" class="nav-cta">Hire Me</a>
-  </div>
-</nav>
+    <a href="#about">About</a>
+    <a href="#experience">Experience</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
 
-<!-- HERO -->
-<section class="hero" id="home">
-  <div class="hero-eyebrow">
-    <div class="eyebrow-badge">
-      <div class="status-dot"></div>
-      Available for opportunities
+<main>
+<section class="hero" id="home" data-pose="open">
+  <div class="hero-in">
+    <div class="hero-text">
+      <h1>Hi, I’m Zahid.<br> I build AI people can hold in their hand.</h1>
+      <p>I’m an AI developer and Computer Science student in Rawalpindi, Pakistan. I train machine learning models, build AI agents, and turn them into phone apps.</p>
+      <div class="actions">
+        <a class="btn" href="#projects">See my projects</a>
+        <a class="btn line" href="#contact">Write to me</a>
+      </div>
     </div>
-  </div>
-  <h1 class="hero-title">
-    <span class="name-line">Zahid Kazim</span>
-    <span class="role-line">AI Developer</span>
-  </h1>
-  <p class="hero-sub">Computer Science undergraduate building production-grade intelligent systems — from ML pipelines and agentic AI to end-to-end mobile applications. Rawalpindi, Pakistan.</p>
-  <div class="hero-actions">
-    <a href="#contact" class="btn-main">
-      Let's work together
-      <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 12L12 2M12 2H5M12 2V9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-    </a>
-    <a href="#projects" class="btn-outline">View my work</a>
-  </div>
-  <div class="hero-metrics">
-    <div class="metric">
-      <div class="metric-val">2<span>+</span></div>
-      <div class="metric-label">Years Freelancing</div>
+    <div class="hand-wrap">
+      <button class="hand" id="hand" type="button" aria-label="High five">
+        <svg viewBox="-20 20 460 500" aria-hidden="true" focusable="false"><g id="handArt"></g></svg>
+      </button>
+      <p class="fives" id="fives" role="status">Tap the hand for a high five</p>
+      <div class="poses" role="group" aria-label="Pick a gesture">
+        <button type="button" data-set="open" aria-pressed="true">Open hand</button>
+        <button type="button" data-set="peace" aria-pressed="false">Peace</button>
+        <button type="button" data-set="point" aria-pressed="false">Point</button>
+        <button type="button" data-set="thumb" aria-pressed="false">Thumbs up</button>
+      </div>
     </div>
-    <div class="metric">
-      <div class="metric-val">3</div>
-      <div class="metric-label">Internships</div>
-    </div>
-    <div class="metric">
-      <div class="metric-val">87<span>%</span></div>
-      <div class="metric-label">Model Accuracy (FYP)</div>
-    </div>
-    <div class="metric">
-      <div class="metric-val">∞</div>
-      <div class="metric-label">Lines of Code</div>
-    </div>
-  </div>
-  <div class="scroll-hint">
-    <div class="scroll-line"></div>
-    SCROLL
   </div>
 </section>
 
-<div class="divider"></div>
+<section class="band" id="projects">
+  <h2>Projects</h2>
+  <div class="grid">
 
-<!-- ABOUT -->
-<div class="section-wrap" id="about">
-  <div class="section-head">
-    <div class="section-eyebrow reveal">01 — About</div>
-    <h2 class="section-title reveal reveal-delay-1">Turning data into<br>intelligent systems</h2>
-  </div>
-  <div class="about-grid">
-    <div class="about-text reveal">
-      <p>I'm a <strong>Computer Science undergraduate at Iqra University, Islamabad</strong>, with a deep passion for Artificial Intelligence and its real-world applications. I specialize in building systems that think — from classical ML pipelines to cutting-edge agentic AI.</p>
-      <p>As a <strong>freelance AI Developer for 2+ years</strong>, I've architected and shipped production-grade intelligent systems for clients across diverse industries, using Python, TensorFlow, and PyTorch as my primary tools.</p>
-      <p>Currently interning at <strong>Decodelabs</strong> while completing my Final Year Project — an ensemble ML prediction system combining voting and stacking architectures with 87% accuracy.</p>
-      <div class="about-highlight">
-        <p>Most recently certified as an <strong>AI Engineer (Agentic Track)</strong> — specializing in MCP protocols, multi-step reasoning pipelines, and autonomous agent architectures.</p>
+    <article class="card mint wide">
+      <div class="art">
+        <svg viewBox="0 0 420 260" aria-hidden="true">
+          <g transform="rotate(-6 150 170)"><rect x="70" y="26" width="164" height="300" rx="26" fill="#fff" stroke="#231942" stroke-width="6"/>
+            <rect x="88" y="50" width="128" height="26" rx="13" fill="#e4f6ee"/><circle cx="104" cy="63" r="5" fill="none" stroke="#231942" stroke-width="3"/><path d="M108 67l5 5" stroke="#231942" stroke-width="3" stroke-linecap="round"/>
+            <rect x="88" y="88" width="128" height="84" rx="14" fill="#0f6b5f"/><path d="M152 102l26 20v36h-52v-36z" fill="#fff" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><path d="M145 160v-14a7 7 0 0 1 14 0v14z" fill="#d7a64e"/>
+            <rect x="88" y="184" width="84" height="10" rx="5" fill="#231942"/><rect x="88" y="202" width="56" height="8" rx="4" fill="#a99fc4"/></g>
+          <g transform="rotate(7 310 160)"><rect x="248" y="70" width="136" height="150" rx="22" fill="#231942"/>
+            <rect x="266" y="92" width="100" height="26" rx="8" fill="#fff"/><rect x="266" y="126" width="100" height="26" rx="8" fill="#fff"/><rect x="266" y="160" width="100" height="26" rx="8" fill="#ffc83d"/>
+            <path d="M276 105h38M276 139h50M276 173h30" stroke="#231942" stroke-width="6" stroke-linecap="round"/><path d="M344 172l6 6 10-12" fill="none" stroke="#231942" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>
+        </svg>
       </div>
-    </div>
-    <div class="about-visual reveal reveal-delay-2">
-      <div class="avatar-ring">
-        <div class="avatar-bg"></div>
-        <div class="avatar-inner">
-          <div class="avatar-initials">ZK</div>
-          <div class="avatar-tag">AI DEVELOPER</div>
-        </div>
+      <div class="words">
+        <h3><button type="button">StayNest</button></h3>
+        <p>A hostel finder for students, with a dashboard for hostel owners.</p>
       </div>
-      <div class="floating-badge b1">
-        <span class="badge-icon">🤖</span>
-        <span class="badge-text">Accuracy: </span>
-        <span class="badge-val">87%</span>
+      <div class="more" hidden>
+        <p>Students filter hostels by city, monthly budget, room type and facilities, then send a booking request and follow it. Owners list a hostel, manage rooms and beds, and answer requests from their own dashboard.</p>
+        <p>The app screens and local storage work today. The shared online database is the next step.</p>
+        <p class="with">Made with Flutter and Dart</p>
+        <a class="btn" href="https://github.com/zahidkazim110/StayNest" target="_blank" rel="noopener">See the code on GitHub</a>
       </div>
-      <div class="floating-badge b2">
-        <span class="badge-icon">⚡</span>
-        <span class="badge-text">Agent & MCP</span>
-        <span class="badge-val">Certified</span>
-      </div>
-    </div>
-  </div>
-</div>
+    </article>
 
-<div class="divider"></div>
+    <article class="card sky">
+      <div class="art">
+        <svg viewBox="0 0 420 260" aria-hidden="true">
+          <path d="M50 140Q210 -10 370 140Q210 290 50 140Z" fill="#fff" stroke="#231942" stroke-width="8" stroke-linejoin="round"/>
+          <g class="iris"><circle cx="210" cy="140" r="56" fill="#ff6b8a" stroke="#231942" stroke-width="8"/><circle cx="210" cy="140" r="24" fill="#231942"/><circle cx="226" cy="124" r="10" fill="#fff"/></g>
+          <path class="lid" d="M50 140Q210 -10 370 140Q210 290 50 140Z" fill="#c9d4ff" stroke="#231942" stroke-width="8"/>
+          <g fill="#231942"><circle cx="50" cy="140" r="9"/><circle cx="370" cy="140" r="9"/><circle cx="130" cy="84" r="7"/><circle cx="210" cy="65" r="7"/><circle cx="290" cy="84" r="7"/><circle cx="130" cy="196" r="7"/><circle cx="210" cy="215" r="7"/><circle cx="290" cy="196" r="7"/></g>
+        </svg>
+      </div>
+      <div class="words">
+        <h3><button type="button">Gesture and eye control</button></h3>
+        <p>Use a computer with your hands or your eyes, no mouse needed.</p>
+      </div>
+      <div class="more" hidden>
+        <p>A webcam watches your hand and turns gestures into mouse movement, clicks, scrolling and volume. A second mode tracks the iris, so you move the pointer by looking and click by blinking.</p>
+        <p>The dots on the hand at the top of this page are the 21 points the hand tracker finds in every frame.</p>
+        <p class="with">Made with Python, OpenCV and MediaPipe</p>
+      </div>
+    </article>
 
-<!-- SKILLS -->
-<div class="section-wrap" id="skills">
-  <div class="section-head">
-    <div class="section-eyebrow reveal">02 — Skills</div>
-    <h2 class="section-title reveal reveal-delay-1">My technical stack</h2>
-  </div>
-  <div class="skills-container">
-    <div class="skill-category reveal">
-      <div class="skill-cat-label">Core AI & ML</div>
-      <div class="skill-pills">
-        <div class="skill-tag"><span class="sk-dot sk-green"></span>AI Agents</div>
-        <div class="skill-tag"><span class="sk-dot sk-green"></span>Machine Learning</div>
-        <div class="skill-tag"><span class="sk-dot sk-green"></span>Deep Learning</div>
-        <div class="skill-tag"><span class="sk-dot sk-green"></span>Agentic AI / MCP</div>
-        <div class="skill-tag"><span class="sk-dot sk-green"></span>Model Deployment</div>
+    <article class="card guava">
+      <div class="art">
+        <svg viewBox="0 0 420 260" aria-hidden="true">
+          <g fill="none" stroke="#231942" stroke-width="6" stroke-linecap="round"><path d="M104 56C190 56 190 130 268 130"/><path d="M104 130H268"/><path d="M104 204C190 204 190 130 268 130"/></g>
+          <g stroke="#231942" stroke-width="6"><circle cx="76" cy="56" r="30" fill="#ffc83d"/><rect x="47" y="101" width="58" height="58" rx="14" fill="#8fe3c4"/><path d="M76 174l32 56H44z" fill="#c9d4ff" stroke-linejoin="round"/><circle cx="316" cy="130" r="62" fill="#fff"/></g>
+          <text x="316" y="146" text-anchor="middle" font-family="Gabarito,sans-serif" font-weight="800" font-size="44" fill="#231942">87%</text>
+        </svg>
       </div>
-    </div>
-    <div class="skill-category reveal reveal-delay-1">
-      <div class="skill-cat-label">Frameworks & Libraries</div>
-      <div class="skill-pills">
-        <div class="skill-tag"><span class="sk-dot sk-blue"></span>TensorFlow</div>
-        <div class="skill-tag"><span class="sk-dot sk-blue"></span>PyTorch</div>
-        <div class="skill-tag"><span class="sk-dot sk-blue"></span>scikit-learn</div>
-        <div class="skill-tag"><span class="sk-dot sk-blue"></span>Flask</div>
-        <div class="skill-tag"><span class="sk-dot sk-blue"></span>Flutter</div>
-        <div class="skill-tag"><span class="sk-dot sk-blue"></span>Firebase</div>
+      <div class="words">
+        <h3><button type="button">ML prediction system</button></h3>
+        <p>Several models vote on one answer, and get it right 87% of the time.</p>
       </div>
-    </div>
-    <div class="skill-category reveal reveal-delay-2">
-      <div class="skill-cat-label">Languages & Tools</div>
-      <div class="skill-pills">
-        <div class="skill-tag"><span class="sk-dot sk-pink"></span>Python</div>
-        <div class="skill-tag"><span class="sk-dot sk-pink"></span>C++</div>
-        <div class="skill-tag"><span class="sk-dot sk-pink"></span>HTML / CSS</div>
-        <div class="skill-tag"><span class="sk-dot sk-gold"></span>Data Pipelines</div>
-        <div class="skill-tag"><span class="sk-dot sk-gold"></span>Automation</div>
-        <div class="skill-tag"><span class="sk-dot sk-gold"></span>Video Editing</div>
+      <div class="more" hidden>
+        <p>My final year project. It compares voting and stacking ensembles built from several classifiers, reaching 87% accuracy. Random Forest is the model I deployed.</p>
+        <p>A Flask API serves the predictions to a Flutter app, with Firebase behind it.</p>
+        <p class="with">Made with Python, scikit-learn, Flask, Flutter and Firebase</p>
       </div>
-    </div>
-  </div>
-</div>
+    </article>
 
-<div class="divider"></div>
-
-<!-- EXPERIENCE -->
-<div class="section-wrap" id="experience">
-  <div class="section-head">
-    <div class="section-eyebrow reveal">03 — Experience</div>
-    <h2 class="section-title reveal reveal-delay-1">Where I've worked</h2>
+    <article class="card mango wide">
+      <div class="art">
+        <svg viewBox="0 0 420 260" aria-hidden="true">
+          <path d="M70 34h190a24 24 0 0 1 24 24v44a24 24 0 0 1-24 24H112l-34 30v-31a24 24 0 0 1-32-23V58a24 24 0 0 1 24-24z" fill="#fff" stroke="#231942" stroke-width="7" stroke-linejoin="round"/>
+          <text x="165" y="92" text-anchor="middle" font-family="Gabarito,sans-serif" font-weight="700" font-size="32" fill="#231942">What is 12 × 8?</text>
+          <path d="M218 148h124a24 24 0 0 1 24 24v34a24 24 0 0 1-8 18v28l-32-22H218a24 24 0 0 1-24-24v-34a24 24 0 0 1 24-24z" fill="#231942"/>
+          <text x="280" y="202" text-anchor="middle" font-family="Gabarito,sans-serif" font-weight="700" font-size="34" fill="#fff">That’s 96</text>
+        </svg>
+      </div>
+      <div class="words">
+        <h3><button type="button">SmartBot</button></h3>
+        <p>A desktop chatbot that does sums, tells the time and makes small talk.</p>
+      </div>
+      <div class="more" hidden>
+        <p>A rule-based assistant with its own chat window. It answers questions about AI and Python, works as a calculator, gives the date and time, and shares a quote when you need one.</p>
+        <p>I built it as the first project of my DecodeLabs AI internship.</p>
+        <p class="with">Made with Python and Tkinter</p>
+        <a class="btn" href="https://github.com/zahidkazim110/DecodeLabs-Internship" target="_blank" rel="noopener">See the code on GitHub</a>
+      </div>
+    </article>
   </div>
-  <div class="timeline">
-    <div class="tl-item reveal">
-      <div class="tl-dot"></div>
-      <div class="tl-card">
-        <div class="tl-header">
-          <div>
-            <div class="tl-role">AI Intern</div>
-            <div class="tl-company">at <span class="tl-company-name">Decodelabs</span> &nbsp;·&nbsp; Remote, Islamabad</div>
-          </div>
-          <div class="tl-meta">
-            <div class="tl-date">May 2026 – Present</div>
-            <div class="tl-badge badge-current">● Current</div>
-          </div>
-        </div>
-        <ul class="tl-bullets">
-          <li>Contributing to AI-driven project development and intelligent system pipelines in a fast-paced startup environment</li>
-          <li>Applying knowledge of Artificial Intelligence across multiple concurrent projects</li>
-        </ul>
+
+  <h3 class="sub">Work for clients</h3>
+  <div class="rows">
+    <details><summary>AI agents</summary><p>Agents that plan in several steps, call tools through MCP and finish tasks on their own, built around each client’s workflow.</p></details>
+    <details><summary>Custom neural networks</summary><p>Classification and regression models designed and trained in TensorFlow and PyTorch, including CNNs, RNNs and transformers.</p></details>
+    <details><summary>Automation pipelines</summary><p>Python backends that connect data to AI APIs, so work that was done by hand runs by itself.</p></details>
+  </div>
+</section>
+
+<section class="about" id="about">
+  <div class="in">
+    <h2>I like the part where a model becomes something you can use</h2>
+    <div class="cols">
+      <div>
+        <p>I study Computer Science at Iqra University, Islamabad, and I’ve worked as a freelance AI developer since July 2024.</p>
+        <p>Most of my time goes into Python, TensorFlow and PyTorch. When the model works, I build the API and the Flutter app around it, so it doesn’t stay in a notebook.</p>
       </div>
-    </div>
-    <div class="tl-item reveal reveal-delay-1">
-      <div class="tl-dot"></div>
-      <div class="tl-card">
-        <div class="tl-header">
-          <div>
-            <div class="tl-role">AI Developer</div>
-            <div class="tl-company">at <span class="tl-company-name">Freelance</span> &nbsp;·&nbsp; Remote</div>
-          </div>
-          <div class="tl-meta">
-            <div class="tl-date">Jul 2024 – Present</div>
-            <div class="tl-badge badge-freelance">Freelance</div>
-          </div>
-        </div>
-        <ul class="tl-bullets">
-          <li>Architecting and deploying end-to-end intelligent systems using Python, TensorFlow, and PyTorch for diverse client requirements</li>
-          <li>Designing machine learning models and automation workflows, delivering multiple production-grade AI applications integrating Python + AI APIs</li>
-        </ul>
-      </div>
-    </div>
-    <div class="tl-item reveal reveal-delay-2">
-      <div class="tl-dot"></div>
-      <div class="tl-card">
-        <div class="tl-header">
-          <div>
-            <div class="tl-role">AI/ML Engineering Intern</div>
-            <div class="tl-company">at <span class="tl-company-name">DevelopersHub Corporation</span> &nbsp;·&nbsp; Remote</div>
-          </div>
-          <div class="tl-meta">
-            <div class="tl-date">Apr – May 2026</div>
-            <div class="tl-badge badge-intern">Internship</div>
-          </div>
-        </div>
-        <ul class="tl-bullets">
-          <li>Completed a rigorous 6-week AI/ML Engineering Program with distinction</li>
-          <li>Gained practical exposure to real-world ML workflows, model training, and deployment pipelines</li>
-        </ul>
-      </div>
-    </div>
-    <div class="tl-item reveal reveal-delay-3">
-      <div class="tl-dot"></div>
-      <div class="tl-card">
-        <div class="tl-header">
-          <div>
-            <div class="tl-role">Video Editor</div>
-            <div class="tl-company">at <span class="tl-company-name">Techtonics</span> &nbsp;·&nbsp; On-site, Islamabad</div>
-          </div>
-          <div class="tl-meta">
-            <div class="tl-date">Oct 2023 – Present</div>
-            <div class="tl-badge badge-current">● Active</div>
-          </div>
-        </div>
-        <ul class="tl-bullets">
-          <li>Producing and editing multimedia content using industry-standard video editing tools</li>
-          <li>Applying CSS and front-end knowledge to digital content creation workflows</li>
-        </ul>
-      </div>
+      <dl>
+        <div><dt>AI and ML</dt><dd>Machine learning, deep learning, AI agents, MCP, TensorFlow, PyTorch, scikit-learn, LangChain</dd></div>
+        <div><dt>Vision</dt><dd>OpenCV, MediaPipe</dd></div>
+        <div><dt>Apps</dt><dd>Flutter, Firebase, Flask, FastAPI, Next.js, PostgreSQL</dd></div>
+        <div><dt>Languages</dt><dd>Python, C++, Dart, JavaScript, HTML and CSS</dd></div>
+        <div><dt>Also</dt><dd>Video editing</dd></div>
+      </dl>
     </div>
   </div>
-</div>
+</section>
 
-<div class="divider"></div>
+<section class="band" id="experience">
+  <h2>Experience</h2>
+  <ol class="jobs">
+    <li><span class="when">May 2026 to now</span><div><h3>AI Intern, DecodeLabs</h3><p>Building AI projects and pipelines, remotely from Islamabad.</p></div></li>
+    <li><span class="when">Apr to May 2026</span><div><h3>AI/ML Engineering Intern, DevelopersHub Corporation</h3><p>A six-week remote programme in model training and deployment, completed with distinction.</p></div></li>
+    <li><span class="when">Jul 2024 to now</span><div><h3>AI Developer, freelance</h3><p>Machine learning models, AI apps and automation for clients, from first idea to deployment.</p></div></li>
+    <li><span class="when">Oct 2023 to now</span><div><h3>Video Editor, Techtonics</h3><p>Editing video and multimedia content on site in Islamabad.</p></div></li>
+  </ol>
+  <h3 class="sub">Education</h3>
+  <ol class="jobs">
+    <li><span class="when">Oct 2023 to now</span><div><h3>BS Computer Science</h3><p>Iqra University, Islamabad</p></div></li>
+    <li><span class="when">Apr 2026</span><div><h3>AI Engineer, Agentic Track</h3><p>Complete Agent &amp; MCP Course, Udemy</p></div></li>
+  </ol>
+</section>
 
-<!-- PROJECTS -->
-<div class="section-wrap" id="projects">
-  <div class="section-head">
-    <div class="section-eyebrow reveal">04 — Projects</div>
-    <h2 class="section-title reveal reveal-delay-1">Selected work</h2>
+<section class="contact" id="contact">
+  <div class="in">
+    <div>
+      <h2>Have something to build? Write to me.</h2>
+      <p>I’m open to freelance projects, internships and full-time AI and ML roles. I’m in Rawalpindi and work remotely anywhere.</p>
+      <ul class="links">
+        <li><a href="mailto:zahidkazim8@gmail.com">zahidkazim8@gmail.com</a> <button type="button" class="copy" id="copy">Copy</button></li>
+        <li><a href="https://www.linkedin.com/in/zahid-kulachi-abb0ab30a" target="_blank" rel="noopener">LinkedIn</a></li>
+        <li><a href="https://github.com/zahidkazim110" target="_blank" rel="noopener">GitHub</a></li>
+      </ul>
+    </div>
+    <form id="form" novalidate>
+      <label for="name">Your name</label>
+      <input id="name" name="name" autocomplete="name" maxlength="80" required>
+      <label for="email">Your email</label>
+      <input id="email" name="email" type="email" autocomplete="email" maxlength="120" required>
+      <label for="message">Message</label>
+      <textarea id="message" name="message" rows="5" maxlength="2000" required></textarea>
+      <div class="trap" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
+      <button class="btn" type="submit">Send message</button>
+      <p id="note" role="status"></p>
+    </form>
   </div>
-  <div class="projects-grid">
-    <div class="project-card reveal">
-      <div class="project-accent-bar"></div>
-      <div class="project-num">
-        01 / FYP
-        <div class="project-arrow">↗</div>
-      </div>
-      <div class="project-name">ML Prediction System</div>
-      <div class="project-desc">Ensemble machine learning system using voting and stacking architectures. Combines multiple base classifiers achieving 87% accuracy, with Random Forest as the deployed model. Full-stack with Flutter app, Flask API, and Firebase backend.</div>
-      <div class="project-tags">
-        <span class="ptag">Python</span><span class="ptag">scikit-learn</span><span class="ptag">Flask</span><span class="ptag">Flutter</span><span class="ptag">Firebase</span><span class="ptag">Ensemble ML</span>
-      </div>
-    </div>
-    <div class="project-card reveal reveal-delay-1">
-      <div class="project-accent-bar" style="background:linear-gradient(90deg,var(--blue),var(--pink))"></div>
-      <div class="project-num">
-        02 / Agentic AI
-        <div class="project-arrow">↗</div>
-      </div>
-      <div class="project-name">AI Agent Systems</div>
-      <div class="project-desc">Built and deployed intelligent agentic systems leveraging MCP protocols and multi-step reasoning pipelines. Enables autonomous task execution, tool calling, and complex automation workflows for diverse client use cases.</div>
-      <div class="project-tags">
-        <span class="ptag">Python</span><span class="ptag">MCP</span><span class="ptag">LLMs</span><span class="ptag">Agentic AI</span><span class="ptag">Tool Use</span>
-      </div>
-    </div>
-    <div class="project-card reveal">
-      <div class="project-accent-bar" style="background:linear-gradient(90deg,var(--pink),var(--gold))"></div>
-      <div class="project-num">
-        03 / Deep Learning
-        <div class="project-arrow">↗</div>
-      </div>
-      <div class="project-name">Custom Neural Networks</div>
-      <div class="project-desc">Designed and trained custom deep learning architectures for client-specific classification and regression tasks. Covers CNNs, RNNs, and transformer-based models optimized for production deployment.</div>
-      <div class="project-tags">
-        <span class="ptag">TensorFlow</span><span class="ptag">PyTorch</span><span class="ptag">Python</span><span class="ptag">CNN</span><span class="ptag">Transformers</span>
-      </div>
-    </div>
-    <div class="project-card reveal reveal-delay-1">
-      <div class="project-accent-bar" style="background:linear-gradient(90deg,var(--gold),var(--accent))"></div>
-      <div class="project-num">
-        04 / Automation
-        <div class="project-arrow">↗</div>
-      </div>
-      <div class="project-name">AI-Powered Pipelines</div>
-      <div class="project-desc">Production-grade data pipelines and automation workflows integrating AI APIs and Python backends. Delivered for multiple freelance clients, reducing manual processes and enabling real-time intelligent decision-making.</div>
-      <div class="project-tags">
-        <span class="ptag">Python</span><span class="ptag">AI APIs</span><span class="ptag">Automation</span><span class="ptag">Data Pipelines</span>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div class="divider"></div>
-
-<!-- EDUCATION -->
-<div class="section-wrap">
-  <div class="section-head">
-    <div class="section-eyebrow reveal">05 — Credentials</div>
-    <h2 class="section-title reveal reveal-delay-1">Education & Certifications</h2>
-  </div>
-  <div class="cred-grid">
-    <div class="cred-card reveal">
-      <div class="cred-icon-wrap">🎓</div>
-      <div class="cred-title">BS Computer Science</div>
-      <div class="cred-sub">Iqra University, Islamabad</div>
-      <div class="cred-meta">Oct 2023 – Present &nbsp;·&nbsp; On-going</div>
-    </div>
-    <div class="cred-card reveal reveal-delay-1">
-      <div class="cred-icon-wrap">🤖</div>
-      <div class="cred-title">AI Engineer — Agentic Track</div>
-      <div class="cred-sub">Complete Agent & MCP Course · Udemy</div>
-      <div class="cred-meta">Apr 2026 &nbsp;·&nbsp; Credential ID: 004</div>
-    </div>
-  </div>
-</div>
-
-<div class="divider"></div>
-
-<!-- CONTACT -->
-<div class="contact-section" id="contact">
-  <div class="contact-inner reveal">
-    <div class="contact-glow"></div>
-    <div class="section-eyebrow" style="justify-content:center">06 — Contact</div>
-    <h2 class="contact-title">Let's build something<br>intelligent together</h2>
-    <p class="contact-sub">Open to freelance projects, AI consulting, internships, and full-time roles in AI & ML. Based in Rawalpindi — available remotely worldwide.</p>
-    <div class="contact-links">
-      <a href="mailto:zahidkazim8@gmail.com" class="contact-link">
-        <span class="cl-icon">✉</span> zahidkazim8@gmail.com
-      </a>
-      <a href="tel:+93487066481" class="contact-link">
-        <span class="cl-icon">📞</span> +93 487 066 481
-      </a>
-      <a href="https://www.linkedin.com/in/zahid-kulachi-abb0ab30a" target="_blank" rel="noopener" class="contact-link">
-        <span class="cl-icon">💼</span> LinkedIn Profile
-      </a>
-      <a href="#" class="contact-link">
-        <span class="cl-icon">📍</span> Rawalpindi, Pakistan
-      </a>
-    </div>
-  </div>
-</div>
+</section>
+</main>
 
 <footer>
-  <div class="footer-left">© 2026 Zahid Kazim — All rights reserved</div>
-  <div class="footer-right">AI Developer · Rawalpindi, Pakistan &nbsp;·&nbsp; <a href="https://www.linkedin.com/in/zahid-kulachi-abb0ab30a" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none;">LinkedIn ↗</a></div>
+  <p>© 2026 Zahid Kazim</p>
+  <a href="privacy.html">Privacy</a>
 </footer>
 
-<script>
-// CUSTOM CURSOR
-const cur=document.getElementById('cursor');
-const ring=document.getElementById('cursor-ring');
-let mx=0,my=0,rx=0,ry=0;
-document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px'});
-function animRing(){rx+=(mx-rx)*0.12;ry+=(my-ry)*0.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(animRing)}
-animRing();
-document.querySelectorAll('a,button,.skill-tag,.project-card,.tl-card').forEach(el=>{
-  el.addEventListener('mouseenter',()=>{cur.style.width='20px';cur.style.height='20px';ring.style.width='60px';ring.style.height='60px';ring.style.opacity='0.5'});
-  el.addEventListener('mouseleave',()=>{cur.style.width='12px';cur.style.height='12px';ring.style.width='40px';ring.style.height='40px';ring.style.opacity='1'});
-});
+<dialog id="sheet" aria-labelledby="sheetTitle">
+  <div class="sheet-in">
+    <div class="sheet-art"></div>
+    <div class="sheet-body"><h2 id="sheetTitle" tabindex="-1"></h2><div id="sheetText"></div></div>
+    <button type="button" class="close" aria-label="Close"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>
+  </div>
+</dialog>
 
-// PARTICLES
-const canvas=document.getElementById('particles-canvas');
-const ctx=canvas.getContext('2d');
-let W,H,particles=[];
-function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight}
-resize();window.addEventListener('resize',resize);
-class Particle{
-  constructor(){this.reset()}
-  reset(){this.x=Math.random()*W;this.y=Math.random()*H;this.size=Math.random()*1.2+0.3;this.speedX=(Math.random()-0.5)*0.3;this.speedY=(Math.random()-0.5)*0.3;this.opacity=Math.random()*0.4+0.1}
-  update(){this.x+=this.speedX;this.y+=this.speedY;if(this.x<0||this.x>W||this.y<0||this.y>H)this.reset()}
-  draw(){ctx.beginPath();ctx.arc(this.x,this.y,this.size,0,Math.PI*2);ctx.fillStyle=`rgba(110,231,183,${this.opacity})`;ctx.fill()}
-}
-for(let i=0;i<80;i++)particles.push(new Particle());
-function animParticles(){ctx.clearRect(0,0,W,H);particles.forEach(p=>{p.update();p.draw()});requestAnimationFrame(animParticles)}
-animParticles();
-
-// SCROLL REVEAL
-const revealEls=document.querySelectorAll('.reveal');
-const obs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');obs.unobserve(e.target)}})},{threshold:0.1,rootMargin:'0px 0px -40px 0px'});
-revealEls.forEach(el=>obs.observe(el));
-</script>
+<script src="js/site.js"></script>
+<script type="module" src="js/backend.js"></script>
 </body>
 </html>
