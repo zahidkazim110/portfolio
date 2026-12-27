@@ -16,6 +16,7 @@ body{--bg:#eef6ff;--fg:var(--deep)}
 body[data-tone=white]{--bg:#fff}
 body[data-tone=sky]{--bg:var(--sky)}
 body[data-tone=sun]{--bg:var(--sun)}
+body[data-tone=pink]{--bg:#ffcbd5}
 body[data-tone=blue]{--bg:var(--blue);--fg:#fff}
 
 *,*::before,*::after{box-sizing:border-box;min-width:0}
@@ -94,6 +95,14 @@ main,footer{position:relative;z-index:1}
 .next span{display:inline-block;font:800 clamp(2.5rem,1rem + 6.4vw,7rem)/1 var(--head);letter-spacing:-.03em;transition:transform .6s var(--spring)}
 .next:hover span{transform:translateX(24px)}
 
+/* App screenshots: a row on computers, a swipe on phones */
+.shots-title{margin-bottom:clamp(24px,3vw,44px)}
+.shots{display:flex;gap:clamp(16px,2.4vw,36px);margin-inline:calc(var(--pad)*-1);padding-inline:var(--pad);scroll-padding-inline:var(--pad);overflow-x:auto;scroll-snap-type:x mandatory;margin-bottom:clamp(56px,7vw,110px);scrollbar-width:none}
+.shots figure{flex:1 0 min(62vw,210px);max-width:300px;margin:0;scroll-snap-align:start}
+.shots img{display:block;width:100%;height:auto;border:6px solid var(--deep);border-radius:clamp(24px,2.6vw,38px)}
+.shots figcaption{margin-top:12px;font:700 1.125rem/1.25 var(--head)}
+.soon{align-self:center;padding:0 8px;font-weight:700}
+
 /* SmartBot */
 .bot[id=try]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,5vw,80px);align-items:center;margin-bottom:clamp(64px,8vw,120px);scroll-margin-top:90px}
 .bot h2{font-size:clamp(2.5rem,1.5rem + 3.4vw,4.5rem)}
@@ -159,10 +168,17 @@ input:focus,textarea:focus{outline:0;border-color:var(--blue)}
 
 footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 28px;padding:22px 100px 22px var(--pad);background:var(--deep);color:#fff}
 footer a{display:inline-block;padding:8px 0;margin-right:18px}
-.plain{max-width:46rem;padding:120px var(--pad) 80px}
+.plain{max-width:52rem;margin-inline:auto;padding:120px var(--pad) 80px}
 .plain h1{font-size:clamp(3rem,9vw,5.5rem)}
 .plain h2{font-size:1.75rem;margin-top:36px}
 .plain p{margin-top:12px}
+.policy h1{font-size:clamp(2.5rem,7vw,4.5rem)}
+.policy ul{margin-top:12px}
+.policy li{position:relative;padding:5px 0 5px 26px}
+.policy li::before{content:"";position:absolute;left:0;top:.85em;width:10px;height:10px;border-radius:50%;background:var(--blue)}
+.policy .short{margin-top:28px;padding:clamp(20px,4vw,32px);border-radius:28px;background:#ffcbd5}
+.policy .short h2{margin-top:0}
+.policy{overflow-wrap:break-word}
 
 /* Going to a new page: it slides up over the old one. */
 @view-transition{navigation:auto}
