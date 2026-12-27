@@ -3,8 +3,8 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
-/* ---------- The hand: 21 points, the same ones a hand tracker finds ---------- */
-{
+/* ---------- The hand on the home page: 21 points, the same ones a hand tracker finds ---------- */
+if ($("#hand")) {
   // Order: wrist, then thumb, index, middle, ring, little finger (4 points each).
   const open = [[200,420],[140,378],[98,332],[62,292],[32,254],[136,252],[122,182],[115,140],[109,100],[181,238],[180,162],[180,114],[180,68],[226,246],[236,174],[242,128],[247,86],[266,270],[288,212],[299,176],[308,142]];
   const fold = {
@@ -16,12 +16,12 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)");
   };
   const names = ["thumb", "index", "middle", "ring", "little"];
   const poses = {
-    open:  { folded: [],                                      turn: 0,  colour: "#ffc83d" },
-    peace: { folded: ["thumb", "ring", "little"],             turn: -5, colour: "#ff9db3" },
-    point: { folded: ["thumb", "middle", "ring", "little"],   turn: 8,  colour: "#c9d4ff" },
-    thumb: { folded: ["index", "middle", "ring", "little"],   turn: 82, colour: "#8fe3c4", reach: [[140,378],[102,346],[60,334],[18,324]] }
+    open:  { folded: [],                                      turn: 0,  colour: "#0a66c2" },
+    peace: { folded: ["thumb", "ring", "little"],             turn: -5, colour: "#b83a5e" },
+    point: { folded: ["thumb", "middle", "ring", "little"],   turn: 8,  colour: "#4a55c4" },
+    thumb: { folded: ["index", "middle", "ring", "little"],   turn: 82, colour: "#08747a", reach: [[140,378],[102,346],[60,334],[18,324]] }
   };
-  const INK = "#231942", NS = "http://www.w3.org/2000/svg", art = $("#handArt");
+  const INK = "#0a3f7a", NS = "http://www.w3.org/2000/svg", art = $("#handArt");
   const add = (tag, at) => {
     const e = document.createElementNS(NS, tag);
     for (const k in at) e.setAttribute(k, at[k]);
@@ -30,15 +30,15 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)");
   const line = (w, c) => add("path", { fill: "none", stroke: c, "stroke-width": w, "stroke-linecap": "round", "stroke-linejoin": "round" });
 
   add("path", { d: "M205 396V500", stroke: INK, "stroke-width": 134, fill: "none" });
-  add("path", { d: "M205 396V493", stroke: "#ff6b8a", "stroke-width": 118, fill: "none" });
+  add("path", { d: "M205 396V493", stroke: "#ffc24b", "stroke-width": 118, fill: "none" });
   const palmInk = add("path", { fill: INK, stroke: INK, "stroke-width": 56, "stroke-linejoin": "round" });
   const fingerInk = names.map(() => line(54, INK));
   const palm = add("path", { fill: "#fff", stroke: "#fff", "stroke-width": 40, "stroke-linejoin": "round" });
   const finger = names.map(() => line(38, "#fff"));
   // Folded fingers are drawn again on top so they get their own outline. Thumb last.
   const over = [1, 2, 3, 4, 0].map(i => ({ i, ink: line(54, INK), top: line(38, "#fff") }));
-  const bones = line(5, "#ff6b8a");
-  const dots = open.map((_, i) => add("circle", { r: i % 4 === 0 && i ? 9 : 7, fill: "#ff6b8a", stroke: INK, "stroke-width": 4 }));
+  const bones = line(5, "#ff7a6b");
+  const dots = open.map((_, i) => add("circle", { r: i % 4 === 0 && i ? 9 : 7, fill: "#ff7a6b", stroke: INK, "stroke-width": 4 }));
 
   const now = open.map(p => ({ x: p[0], y: p[1], vx: 0, vy: 0 }));
   const bend = names.map(() => ({ v: 0, s: 0 }));
@@ -106,8 +106,7 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
   function setPose(name) {
     pose = name;
-    document.documentElement.style.setProperty("--now", poses[name].colour);
-    $('meta[name="theme-color"]').content = poses[name].colour;
+    $("#cover").style.setProperty("--now", poses[name].colour);
     $$("[data-set]").forEach(b => b.setAttribute("aria-pressed", b.dataset.set === name));
     wake();
   }
@@ -121,8 +120,8 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)");
   });
 
   if (matchMedia("(hover: hover)").matches) {
-    $(".hero").addEventListener("pointermove", e => { lean = (e.clientX / innerWidth - .5) * 12; wake(); });
-    $(".hero").addEventListener("pointerleave", () => { lean = 0; wake(); });
+    $("#cover").addEventListener("pointermove", e => { lean = (e.clientX / innerWidth - .5) * 12; wake(); });
+    $("#cover").addEventListener("pointerleave", () => { lean = 0; wake(); });
   }
   draw();
   if (!calm.matches) { waveUntil = performance.now() + 1900; wake(); }
@@ -140,90 +139,37 @@ addEventListener("pointermove", e => {
   });
 }, { passive: true });
 
-/* ---------- Project card grows into its details, and shrinks back ---------- */
-{
-  const sheet = $("#sheet");
-  let card = null, running = null;
-  const name = (el, art, on) => { el.style.viewTransitionName = on ? "project" : ""; art.style.viewTransitionName = on ? "project-art" : ""; };
-
-  function morph(from, to, change) {
-    running?.skipTransition();
-    if (!document.startViewTransition || calm.matches) { change(); return; }
-    name(...from(), true);
-    const t = running = document.startViewTransition(() => { name(...from(), false); change(); name(...to(), true); });
-    t.ready.catch(() => {});
-    t.finished.finally(() => { if (running === t) { name(...from(), false); name(...to(), false); } if (running === t) running = null; });
-  }
-  const cardParts = () => [card, $(".art svg", card)];
-  const sheetParts = () => [sheet, $(".sheet-art svg")];
-
-  function openCard(c) {
-    card = c;
-    const fill = () => {
-      sheet.style.setProperty("--c", getComputedStyle(c).getPropertyValue("--c"));
-      $(".sheet-art").replaceChildren($(".art svg", c).cloneNode(true));
-      $("#sheetTitle").textContent = $("h3", c).textContent;
-      $("#sheetText").replaceChildren(...[...$(".more", c).children].map(n => n.cloneNode(true)));
-      sheet.showModal(); $(".sheet-in").scrollTop = 0; $("#sheetTitle").focus({ preventScroll: true });
-    };
-    morph(cardParts, sheetParts, fill);
-  }
-  function closeCard() {
-    if (!sheet.open) return;
-    const back = $("h3 button", card);
-    morph(sheetParts, cardParts, () => { sheet.close(); back.focus({ preventScroll: true }); });
-  }
-  $$(".card").forEach(c => $("h3 button", c).addEventListener("click", () => openCard(c)));
-  $(".close").addEventListener("click", closeCard);
-  sheet.addEventListener("cancel", e => { e.preventDefault(); closeCard(); });
-  sheet.addEventListener("click", e => { if (e.target === sheet) closeCard(); });
-}
-
-/* ---------- Menu shows where you are ---------- */
-{
-  const links = $$(".top nav a");
-  const seen = new IntersectionObserver(list => list.forEach(e => {
-    if (!e.isIntersecting) return;
-    links.forEach(a => a.hash === "#" + e.target.id ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"));
-  }), { rootMargin: "-45% 0px -50% 0px" });
-  $$("main > section").forEach(s => seen.observe(s));
-}
-
-/* ---------- Copy email ---------- */
-$("#copy").addEventListener("click", async e => {
-  const b = e.currentTarget;
-  try { await navigator.clipboard.writeText("zahidkazim8@gmail.com"); b.textContent = "Copied"; }
-  catch { b.textContent = "Press and hold the address to copy"; }
-  setTimeout(() => { b.textContent = "Copy"; }, 2500);
-});
-
 /* ---------- Contact form ---------- */
-{
-  const form = $("#form"), note = $("#note"), send = $("button[type=submit]", form);
+if ($("#form")) {
+  const WHATSAPP = "923487066481", EMAIL = "zahidkazim8@gmail.com";
+  const form = $("#form"), note = $("#note");
   const f = n => form.elements.namedItem(n);
   const problems = { name: "Add your name so I know who’s writing.", email: "Check the email address, so I can reply.", message: "Write a message first." };
-  const bad = n => !f(n).value.trim() || !f(n).checkValidity();
-  form.addEventListener("input", e => { e.target.removeAttribute("aria-invalid"); });
+  form.addEventListener("input", e => e.target.removeAttribute("aria-invalid"));
   form.addEventListener("submit", async e => {
     e.preventDefault();
+    const byEmail = e.submitter?.value === "email";
+    const bad = n => n === "email" ? (byEmail && !f(n).value.trim()) || !f(n).checkValidity() : !f(n).value.trim();
     const wrong = Object.keys(problems).filter(bad);
     Object.keys(problems).forEach(n => wrong.includes(n) ? f(n).setAttribute("aria-invalid", "true") : f(n).removeAttribute("aria-invalid"));
     if (wrong.length) { note.textContent = problems[wrong[0]]; f(wrong[0]).focus(); return; }
     if (f("website").value) return;               // filled in only by bots
     const msg = { name: f("name").value.trim(), email: f("email").value.trim(), message: f("message").value.trim() };
 
-    if (window.portfolioBackend) {
-      send.disabled = true; note.textContent = "Sending…";
+    if (!byEmail) {
+      const text = `Hi Zahid, I’m ${msg.name}.\n\n${msg.message}` + (msg.email ? `\n\n${msg.email}` : "");
+      note.textContent = "WhatsApp should open with your message. Press send there.";
+      location.href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`;
+    } else if (window.portfolioBackend) {
+      e.submitter.disabled = true; note.textContent = "Sending…";
       try {
         await window.portfolioBackend.sendMessage(msg);
         form.reset(); note.textContent = "Message sent. I’ll reply by email.";
-      } catch {
-        note.textContent = "The message didn’t send. Try again, or email zahidkazim8@gmail.com.";
-      }
-      send.disabled = false;
+      } catch { note.textContent = `The message didn’t send. Try again, or email ${EMAIL}.`; }
+      e.submitter.disabled = false;
     } else {                                       // Firebase not set up yet: use the visitor's mail app
-      location.href = `mailto:zahidkazim8@gmail.com?subject=${encodeURIComponent("Message from " + msg.name)}&body=${encodeURIComponent(msg.message + "\n\n" + msg.name + "\n" + msg.email)}`;
-      note.textContent = "Your mail app should open with the message ready to send. If it doesn’t, email zahidkazim8@gmail.com.";
+      note.textContent = `Your mail app should open with the message ready. If it doesn’t, email ${EMAIL}.`;
+      location.href = `mailto:${EMAIL}?subject=${encodeURIComponent("Message from " + msg.name)}&body=${encodeURIComponent(msg.message + "\n\n" + msg.name + "\n" + msg.email)}`;
     }
   });
 }

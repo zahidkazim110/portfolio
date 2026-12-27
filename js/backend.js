@@ -16,6 +16,7 @@ if (firebaseConfig.apiKey) {
     };
 
     const fives = document.getElementById("fives"), ref = fs.doc(db, "stats", "highfives");
+    if (fives) {
     let given = false;
     addEventListener("highfive", async () => {
       if (given) return;                           // one per visit
@@ -28,5 +29,6 @@ if (firebaseConfig.apiKey) {
     });
     const first = await fs.getDoc(ref);
     if (first.exists() && !given) fives.textContent = `Tap for a high five. ${label(first.data().count)}`;
+    }
   } catch (e) { console.warn("Firebase did not load, so the form uses email.", e); }
 }
