@@ -103,7 +103,7 @@
 
   function size() {
     const w = canvas.clientWidth, h = canvas.clientHeight, dpr = Math.min(2, devicePixelRatio || 1);
-    const n = w < 900 ? 1500 : 2700;
+    const n = w < 900 ? 1500 : 2300;
     canvas.width = w * dpr; canvas.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     W = w; H = h; small = w < 900;
     if (n !== N) {
@@ -116,7 +116,7 @@
     if (!shapes[name] || (name === shape && where === side)) return;
     const same = name === shape;
     shape = name; side = where;
-    place = small ? { x: .5, y: .31, s: Math.min(W * .92, H * .46) } : { x: side === "left" ? .27 : side === "middle" ? .5 : .73, y: .52, s: Math.min(W * .5, H * .88) };
+    place = { x: .5, y: .315, s: Math.min(W * .92, H * .46) };   // same place on phones and computers
     const p = points(name); gap = p.gap;
     if (!same) dots.forEach((d, i) => { const q = p.list[i]; d.on = q ? 1 : 0; const t = q || p.list[i % p.list.length]; d.nx = t.x; d.ny = t.y; d.nc = t.c; });
     if (!keep) changed = performance.now();
@@ -222,8 +222,20 @@
   // High five: the hand bursts and comes back as the next gesture.
   const hero = document.getElementById("hero"), five = document.getElementById("five"), poses = ["peace", "thumb", "hand"];
   let turnNo = 0;
+  // The home page plays through once: see, think, answer, then back to the hand.
+  const show1 = [["eye", "blue"], ["net", "sun"], ["chat", "sky"], ["phone", "white"], ["hand", "pale"]];
+  let at = 0, timer = 0;
+  const stopShow = () => clearInterval(timer);
+  if (five && !calm.matches) timer = setInterval(() => {
+    if (current !== hero || scrollY > innerHeight * .3 || document.hidden) return;
+    const [s, tone] = show1[at++];
+    hero.dataset.shape = s; hero.dataset.tone = document.body.dataset.tone = tone; go(s, "middle");
+    if (at === show1.length) stopShow();
+  }, 3200);
   five?.addEventListener("click", () => {
+    stopShow();
     const next = poses[turnNo++ % 3];
+    hero.dataset.tone = document.body.dataset.tone = "pale";
     burst(place.x * W, place.y * H, 1.5);
     hero.dataset.shape = next;
     setTimeout(() => { if (current === hero) go(next, hero.dataset.side || "right"); }, calm.matches ? 0 : 260);

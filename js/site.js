@@ -20,13 +20,6 @@ $$("[data-words]").forEach(h => {
   $$("[data-words],.pop").forEach(e => seen.observe(e));
 }
 
-/* ---------- Full screen menu on phones ---------- */
-{
-  const menu = $("#menu"), open = $("#open");
-  open.addEventListener("click", () => menu.showModal());
-  $("#shut").addEventListener("click", () => menu.close());
-}
-
 /* ---------- The WhatsApp button steps aside for forms ---------- */
 {
   const near = new Set(), seen = new IntersectionObserver(l => { l.forEach(e => e.isIntersecting ? near.add(e.target) : near.delete(e.target)); $(".chat").classList.toggle("off", near.size > 0); });

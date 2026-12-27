@@ -43,32 +43,19 @@ main,footer{position:relative;z-index:1}
 .btn[disabled]{opacity:.6}
 .row{display:flex;flex-wrap:wrap;gap:12px}
 
-/* Header */
-.top{position:fixed;z-index:5;top:calc(14px + env(safe-area-inset-top));left:var(--pad);right:var(--pad);display:flex;justify-content:space-between;pointer-events:none}
-.top>*{pointer-events:auto;background:var(--fg);color:var(--bg);border-radius:999px;transition:background-color .5s,color .5s}
-.logo,#open{display:flex;align-items:center;min-height:48px;padding:0 22px;border:0;font:800 1.125rem/1 var(--head);text-decoration:none;cursor:pointer}
-.top nav{display:flex;padding:5px}
-.top nav a{display:flex;align-items:center;padding:0 18px;border-radius:999px;text-decoration:none;font:700 1.0625rem/1 var(--head)}
+/* Page tabs: the same bar on phones and computers */
+.top{position:fixed;z-index:5;top:calc(12px + env(safe-area-inset-top));left:12px;right:12px;display:flex;justify-content:center;pointer-events:none}
+.top nav{pointer-events:auto;display:flex;max-width:100%;padding:5px;background:var(--fg);color:var(--bg);border-radius:999px;transition:background-color .5s,color .5s}
+.top nav a{display:flex;align-items:center;min-height:44px;padding:0 clamp(7px,2.3vw,26px);border-radius:999px;text-decoration:none;font:700 clamp(.8125rem,.55rem + 1.25vw,1.1875rem)/1 var(--head)}
 .top nav a:hover{text-decoration:underline}
 .top nav a[aria-current]{background:var(--bg);color:var(--fg);transition:background-color .5s,color .5s}
-#open{display:none}
-#menu{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;margin:0;padding:calc(90px + env(safe-area-inset-top)) var(--pad) 40px;background:var(--sun);color:var(--deep);overflow:auto}
-#menu[open]{display:flex;align-items:center;animation:pour .6s cubic-bezier(.7,0,.2,1)}
-@keyframes pour{from{clip-path:circle(0 at calc(100% - 60px) 38px)}to{clip-path:circle(150% at calc(100% - 60px) 38px)}}
-#menu nav{display:grid;gap:6px}
-#menu nav a{font:800 clamp(2.75rem,14vw,5rem)/1.12 var(--head);letter-spacing:-.03em;text-decoration:none;animation:up .7s var(--spring) backwards}
-#menu nav a[aria-current]{color:var(--blue)}
-#menu nav a:nth-child(2){animation-delay:.06s}#menu nav a:nth-child(3){animation-delay:.12s}#menu nav a:nth-child(4){animation-delay:.18s}#menu nav a:nth-child(5){animation-delay:.24s}
-@keyframes up{from{transform:translateY(70px) rotate(5deg);opacity:0}}
-#shut{position:absolute;top:calc(14px + env(safe-area-inset-top));right:var(--pad);min-height:48px;padding:0 22px;border:0;border-radius:999px;background:var(--deep);color:#fff;font:800 1.125rem/1 var(--head);cursor:pointer}
 
-/* Scenes: text on one side, the dots build a picture on the other */
-.scene{min-height:100svh;display:flex;align-items:center;padding:110px var(--pad) 90px}
-.scene.left{justify-content:flex-end}
-.say{width:min(100%,46%);display:grid;justify-items:start;gap:26px}
-.say h1{font-size:clamp(2.75rem,1rem + 5vw,6rem)}
-.say h2{font-size:clamp(3.5rem,1rem + 8vw,9.5rem);line-height:.92}
-.say>p{font-size:clamp(1.125rem,1rem + .5vw,1.4375rem);line-height:1.45;max-width:27em}
+/* Scenes: the dots build a picture on top, the text sits under it */
+.scene{position:relative;min-height:100svh;display:flex;align-items:flex-start;justify-content:center;padding:calc(max(54svh,310px) + 8px) var(--pad) 100px;text-align:center}
+.say{width:100%;max-width:1100px;display:grid;justify-items:center;gap:clamp(14px,2.2svh,22px)}
+.say h1,.say h2{font-size:clamp(2.25rem,1.2rem + 4.4vw,5rem);line-height:1;text-wrap:balance}
+.say>p{font-size:clamp(1.0625rem,1rem + .4vw,1.3125rem);line-height:1.45;max-width:34em}
+.say .row{justify-content:center}
 .fives:empty{display:none}
 .fives{font-weight:700}
 /* Words rise out of a mask */
@@ -78,12 +65,17 @@ main,footer{position:relative;z-index:1}
 .pop{opacity:0;translate:0 26px;transition:opacity .25s,translate .25s,transform .45s var(--spring),background-color .5s,color .5s,border-color .5s}
 .pop.in{opacity:1;translate:none;transition:opacity .5s .25s,translate .8s var(--spring) .25s,transform .45s var(--spring),background-color .5s,color .5s,border-color .5s}
 
-/* Projects list */
-.list{padding:18svh var(--pad) 22svh}
-.list a{display:block;width:min(100%,56%);padding:4.2svh 0;text-decoration:none;opacity:.42;transition:opacity .4s,transform .7s var(--spring)}
-.list a.on{opacity:1;transform:translateX(26px)}
-.list span{display:block;font:800 clamp(2.5rem,1rem + 5vw,6rem)/.95 var(--head);letter-spacing:-.03em;text-wrap:balance}
-.list small{display:block;margin-top:12px;font-size:1.25rem}
+/* Doors on the home page */
+.doors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,1.6vw,22px);margin-top:clamp(28px,4vw,56px)}
+.doors a{display:flex;flex-direction:column;justify-content:flex-end;gap:8px;min-height:clamp(170px,24vw,320px);padding:clamp(18px,2.6vw,38px);text-decoration:none;color:#fff}
+.doors strong{font:800 clamp(1.5rem,.8rem + 3.4vw,4rem)/1 var(--head);letter-spacing:-.025em}
+.doors span{font-size:clamp(1rem,.9rem + .4vw,1.25rem);line-height:1.3}
+.doors a:hover{transform:scale(1.03) rotate(-1deg)}
+.doors a:active{transform:scale(.96)}
+.d1{background:var(--blue);border-radius:clamp(28px,4vw,56px) clamp(28px,4vw,56px) 12px clamp(28px,4vw,56px)}
+.doors .d2{background:var(--sky);color:var(--deep);border-radius:clamp(28px,4vw,56px) clamp(28px,4vw,56px) clamp(28px,4vw,56px) 12px}
+.doors .d3{background:var(--sun);color:var(--deep);border-radius:clamp(28px,4vw,56px) 12px clamp(28px,4vw,56px) clamp(28px,4vw,56px)}
+.d4{background:var(--deep);border-radius:12px clamp(28px,4vw,56px) clamp(28px,4vw,56px) clamp(28px,4vw,56px)}
 
 /* Sheets that slide over the dots */
 .solid{--bg:#fff;--fg:var(--deep);background:#fff;color:var(--deep);border-radius:clamp(36px,6vw,88px) clamp(36px,6vw,88px) 0 0;padding:clamp(64px,9vw,140px) var(--pad) clamp(56px,7vw,100px)}
@@ -116,8 +108,7 @@ main,footer{position:relative;z-index:1}
 #bot input{margin:0;border-radius:999px}
 
 /* About */
-.scene .photo{position:absolute;right:var(--pad);top:50%;width:min(36vw,480px);height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:48px;transform:translateY(-50%) rotate(3deg)}
-.scene{position:relative}
+.scene .photo{position:absolute;left:50%;top:31.5svh;height:41svh;width:auto;aspect-ratio:4/5;object-fit:cover;border-radius:36px;transform:translate(-50%,-50%) rotate(3deg)}
 .wide{padding-inline:0;overflow:clip}
 .wide>h2,.wide>.next{margin-inline:var(--pad)}
 .wide>h2{margin-bottom:clamp(28px,4vw,56px)}
@@ -128,10 +119,12 @@ main,footer{position:relative;z-index:1}
 .slide:nth-of-type(even) li:nth-child(odd){color:#2f8be6}
 
 /* Experience */
-.job h2{font-size:clamp(2rem,1rem + 2.6vw,3.75rem);line-height:1.02}
-.job p{margin-top:12px;font-size:1.25rem;line-height:1.4}
+.jobs{display:flex;flex-wrap:wrap;justify-content:center;gap:18px clamp(28px,5vw,72px)}
+.job{flex:1 1 300px;max-width:480px}
+.say .job h2{font-size:clamp(1.5rem,1.2rem + 1.4vw,2.5rem);line-height:1.05}
+.job p{margin-top:8px;font-size:clamp(1.0625rem,1rem + .3vw,1.25rem);line-height:1.4}
 .job p:nth-of-type(1){font-weight:700}
-.job+.job{margin-top:26px}
+.last .next{margin-top:0}
 
 /* Contact: each app keeps its own colour and shape */
 .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
@@ -180,26 +173,11 @@ footer a{display:inline-block;padding:8px 0;margin-right:18px}
 @keyframes cover{from{clip-path:inset(100% 0 0 0 round 80px 80px 0 0);transform:translateY(12%)}to{clip-path:inset(0 0 0 0 round 0)}}
 
 @media (max-width:900px){
-  .top nav{display:none}
-  #open{display:flex}
-  .scene,.scene.left{align-items:flex-start;justify-content:flex-start;padding:calc(max(53svh,300px) + 12px) var(--pad) 110px}
-  .say{width:100%;gap:16px}
-  .say h1{font-size:clamp(2.25rem,9.6vw,4rem)}
-  .say h2{font-size:clamp(3rem,15vw,6rem)}
-  .job h2{font-size:clamp(1.5rem,6.6vw,2.5rem)}
-  .job p{font-size:1.0625rem;margin-top:6px}
-  .job+.job{margin-top:10px}
   .btn{min-height:50px;padding:10px 22px}
-  .list{padding:60svh var(--pad) 30svh}
-  .list a{width:100%;padding:7svh 0}
-  .list a.on{transform:none}
-  .list span{font-size:clamp(2.25rem,11vw,4.5rem)}
   .three,.write,.bot[id=try]{grid-template-columns:minmax(0,1fr)}
   .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-  .scene .photo{top:calc(31svh + 14px);right:50%;width:min(62vw,32svh);transform:translate(50%,-50%) rotate(3deg);border-radius:32px}
+  .tiles span{font-size:clamp(.75rem,3.4vw,1rem)}
 }
-/* On phones the project list floats over the dots, so it gets the tone behind it. */
-@media (max-width:900px){.list a{background:linear-gradient(transparent,var(--bg) 18%,var(--bg) 82%,transparent)}}
 @media (prefers-reduced-motion:reduce){
   @view-transition{navigation:none}
   *,*::before,*::after{animation:none!important;transition:none!important}
