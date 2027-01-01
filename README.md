@@ -8,6 +8,7 @@ Plain HTML, CSS and JavaScript, with no build step.
 |---|---|
 | `index.html`, `projects.html`, `about.html`, `experience.html`, `contact.html` | The main pages |
 | `projects/` | One page for each project |
+| `demos/` | Demos that open on their own page |
 | `formready-privacy.html` | The FormReady privacy policy. Google Play links here, so keep its name and address |
 | `img/photo.jpg` | Your photo. Add an upright picture with exactly this name and it shows on the about page |
 | `css/style.css` | The look. Colours are at the top |
@@ -44,7 +45,7 @@ firebase deploy --project YOUR_PROJECT_ID
 
 ## After you change CSS or JavaScript
 
-Raise the number in `?v=6` in the HTML files, so browsers fetch the new version.
+Raise the number in `?v=7` in the HTML files, so browsers fetch the new version.
 
 ## Credits
 
