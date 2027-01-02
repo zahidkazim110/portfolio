@@ -207,19 +207,27 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const grade=m=>SCALE.find(g=>m>=g[0]);
 const result=s=>{let total=0,points=0,credits=0,pass=true;for(const x of s.subjects){const g=grade(x.marks);total+=x.marks;points+=g[2]*x.credit;credits+=x.credit;if(g[1]==="F")pass=false}
   return{total,max:s.subjects.length*100,percent:total/s.subjects.length,gpa:points/credits,status:pass?"Pass":"Fail"}};
-let now=null;
+let now=null,teacher=false;
+const SALT="0b290a13f73577b496336dfbc1c8ef9a",HASH="7d776c3c69ba1be4aa31aacd3814efb399a8c66748d4de7db4ddeb02c0329bb1";
+const bytes=x=>Uint8Array.from(x.match(/../g),b=>parseInt(b,16));
+async function correct(t){const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(t),"PBKDF2",false,["deriveBits"]);const b=await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:bytes(SALT),iterations:600000},k,256);return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")===HASH}
 
 const subjectRow=()=>`<div class="subject"><label class="s-name">Subject<input name="subject" required maxlength="40" autocomplete="off"></label><label>Credits<select name="credit">${[1,2,3,4].map(n=>`<option ${n===3?"selected":""}>${n}</option>`).join("")}</select></label><label>Marks<input name="marks" type="number" min="0" max="100" step="any" inputmode="decimal" required></label><output class="live-grade" aria-label="Grade">–</output><button type="button" class="remove" aria-label="Remove this subject">×</button></div>`;
 const actions=(text,kind="navy")=>`<div class="actions"><button type="button" class="btn quiet" data-close autofocus>Cancel</button><button class="btn ${kind}">${text}</button></div>`;
 
 function student(typed="",error=""){
-  $("#action").innerHTML='<a class="btn outline" href="#teacher">Teacher view</a>';
+  $("#action").innerHTML='<a class="btn outline" href="#teacher">Teacher login</a>';
   $("#main").innerHTML=`<section class="check"><h1>See your result</h1><p>Enter your student ID to see your marks, grades and GPA. In this demo, try S-101 to S-105.</p><form data-do="check" novalidate><label for="roll">Student ID</label><div class="check-row"><input id="roll" name="roll" value="${esc(typed)}" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn navy">Show result</button></div>${error?`<p class="error" role="alert">${error}</p>`:""}</form></section>`;
+  $("#dialogs").innerHTML="";
+}
+function login(error=""){
+  $("#action").innerHTML='<a class="btn outline" href="#home">Student page</a>';
+  $("#main").innerHTML=`<section class="check"><h1>Teacher login</h1><p>Log in to see the whole class, add students and change marks.</p><form data-do="login" novalidate><label for="password">Password</label><div class="check-row"><input id="password" name="password" type="password" autocomplete="current-password"><button class="btn navy">Log in</button></div>${error?`<p class="error" role="alert">${error}</p>`:""}</form></section>`;
   $("#dialogs").innerHTML="";
 }
 const find=t=>[...students.keys()].find(r=>r.toLowerCase()===t.trim().toLowerCase());
 function home(){
-  $("#action").innerHTML='<a class="btn outline" href="#home">Student page</a><button class="btn gold" data-open="add-dialog">Add student</button>';
+  $("#action").innerHTML='<button class="btn outline" id="logout">Log out</button><button class="btn gold" data-open="add-dialog">Add student</button>';
   const rows=[...students].map(([roll,s])=>({roll,s,r:result(s)}));
   let html="<h1>Class results</h1>";
   if(rows.length){
@@ -248,7 +256,7 @@ function card(roll,own){
 function count(){if(calm)return;$$("[data-count]").forEach(e=>{const end=e.textContent,d=(end.split(".")[1]||"").length,t0=performance.now();const tick=n=>{const p=Math.max(0,Math.min((n-t0)/700,1));e.textContent=p<1?(end*(1-(1-p)**4)).toFixed(d):end;if(p<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)})}
 function show(){
   let h="";try{h=decodeURIComponent(location.hash.slice(1))}catch{}
-  const draw=()=>{now=students.has(h)?h:null;now?card(now):h==="teacher"?home():student();scrollTo(0,0);count()};
+  const draw=()=>{now=students.has(h)?h:null;(now||h==="teacher")&&!teacher?(now=null,login()):now?card(now):h==="teacher"?home():student();scrollTo(0,0);count()};
   swap(draw);
 }
 function swap(draw){document.startViewTransition&&!calm&&$("#main").innerHTML?document.startViewTransition(draw):draw()}
@@ -265,15 +273,17 @@ document.addEventListener("click",e=>{
   else if(t.id==="add-subject"){$("#subjects").insertAdjacentHTML("beforeend",subjectRow());const r=$("#subjects").lastElementChild;r.classList.add("new");$("input",r).focus();refresh()}
   else if(t.matches(".remove")){t.closest(".subject").remove();refresh()}
   else if(t.id==="print")window.print();
+  else if(t.id==="logout"){teacher=false;location.hash="home"}
   else if(t.id==="again")swap(()=>student());
 });
 document.addEventListener("input",e=>{
   if(e.target.name==="marks")live(e.target);
   if(e.target.id==="search"){const q=e.target.value.trim().toLowerCase();let n=0;$$(".register li").forEach(r=>{r.hidden=!r.dataset.text.includes(q);if(!r.hidden)n++});$("#no-match").hidden=n>0}
 });
-document.addEventListener("submit",e=>{
+document.addEventListener("submit",async e=>{
   e.preventDefault();const f=e.target,err=m=>{const p=$(".error",f);p.textContent=m;p.hidden=false;f.closest("dialog").scrollTop=0};
   if(f.dataset.do==="check"){const typed=f.elements.roll.value,r=find(typed);return r?swap(()=>{card(r,true);scrollTo(0,0);count()}):student(typed,"No result found for this ID. Check it and try again.")}
+  if(f.dataset.do==="login"){const b=$("button",f);b.disabled=true;const ok=await correct(f.elements.password.value.trim()).catch(()=>false);if(!f.isConnected)return;if(!ok)return login("Wrong password. Try again.");teacher=true;return show()}
   if(f.dataset.do==="delete"){const n=students.get(now).name;students.delete(now);return go("teacher",n+" was deleted.")}
   if(f.dataset.do==="marks"){const m=$$("[name=marks]",f);if(m.some(bad))return err("All marks must be numbers from 0 to 100.");students.get(now).subjects.forEach((x,i)=>x.marks=+m[i].value);return go(now,"Marks updated.")}
   const roll=f.elements.roll.value.trim(),name=f.elements.name.value.trim();
