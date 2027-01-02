@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Student Result System</title>
-<meta name="description" content="Add students, enter marks and see grades and GPA. A Python and Flask student project.">
+<meta name="description" content="Enter a student ID to see marks, grades and GPA. A Python and Flask student project.">
 <style>
 :root {
   --navy: #1b2a49; --gold: #e0b93a; --ink: #222b3a; --soft: #5a667d;
@@ -43,6 +43,17 @@ a { color: var(--navy); }
 .danger { color: var(--fail); border-color: #d9a49f; background: var(--paper); }
 .danger:hover { background: #fbefee; }
 .danger.solid { background: var(--fail); color: #fff; border-color: var(--fail); }
+
+.top-actions { display: flex; gap: 10px; }
+
+/* Student ID and login pages */
+.check { max-width: 560px; margin: clamp(8px, 8vh, 80px) auto 0; padding: clamp(28px, 7vw, 52px); background: var(--paper);
+  border: 1px solid var(--line); outline: 2px solid var(--navy); outline-offset: -10px; view-transition-name: card; }
+.check p { margin: 10px 0 24px; }
+.check-row { display: flex; gap: 10px; margin-top: 4px; }
+.check-row input { flex: 1; min-width: 0; margin: 0; min-height: 54px; font-size: 1.25rem; font-weight: 600; }
+.check-row .btn { min-height: 54px; }
+.check .error { margin: 14px 0 0; animation: nudge .35s; }
 
 /* Class summary */
 .summary { display: grid; grid-template-columns: repeat(4, auto) minmax(0, 1.6fr); margin: 24px 0 32px;
@@ -130,6 +141,7 @@ dialog h2 { margin-bottom: 16px; }
 .toast { margin: 0; padding: 12px 20px; border-radius: 8px; background: var(--navy); color: #fff; font-weight: 600;
   animation: rise .5s var(--spring), leave .3s 4s forwards; }
 
+@keyframes nudge { 25% { translate: -6px 0; } 60% { translate: 5px 0; } }
 @keyframes rise { from { opacity: 0; translate: 0 16px; } }
 @keyframes grow { from { transform: scaleX(0); } }
 @keyframes leave { to { opacity: 0; visibility: hidden; } }
@@ -155,6 +167,9 @@ dialog h2 { margin-bottom: 16px; }
   .actions .btn { flex: 1; }
 }
 @media (max-width: 460px) {
+  .check-row { flex-direction: column; }
+  .top .btn { padding-inline: 12px; }
+  .brand { font-size: 1rem; }
   .card { padding: 28px 22px; }
   .card header { flex-direction: column; align-items: flex-start; }
   .big-gpa { text-align: left; }
@@ -169,15 +184,15 @@ dialog h2 { margin-bottom: 16px; }
   @view-transition { navigation: none; }
 }
 @media print {
-  .top, .note, .card-actions, .toast-area { display: none; }
+  .top, .card-actions, .toast-area { display: none; }
   body { background: #fff; }
 }
 
 body{color-scheme:light;min-height:100vh}
 .note{margin:0;background:#fdf3d3;color:#4d3d08;font-size:.875rem;padding:8px 0}
-.register button{all:unset}
+@media print{.note{display:none}}
 </style></head><body>
-<header class="top"><div class="wrap"><a class="brand" href="#home">Student Result System</a><span id="action"></span></div></header>
+<header class="top"><div class="wrap"><a class="brand" href="#home">Student Result System</a><div class="top-actions" id="action"></div></div></header>
 <p class="note"><span class="wrap" style="display:block">Live demo with made-up students. Changes reset when you reload.</span></p>
 <main class="wrap" id="main"></main>
 <div id="dialogs"></div>
@@ -197,8 +212,14 @@ let now=null;
 const subjectRow=()=>`<div class="subject"><label class="s-name">Subject<input name="subject" required maxlength="40" autocomplete="off"></label><label>Credits<select name="credit">${[1,2,3,4].map(n=>`<option ${n===3?"selected":""}>${n}</option>`).join("")}</select></label><label>Marks<input name="marks" type="number" min="0" max="100" step="any" inputmode="decimal" required></label><output class="live-grade" aria-label="Grade">–</output><button type="button" class="remove" aria-label="Remove this subject">×</button></div>`;
 const actions=(text,kind="navy")=>`<div class="actions"><button type="button" class="btn quiet" data-close autofocus>Cancel</button><button class="btn ${kind}">${text}</button></div>`;
 
+function student(typed="",error=""){
+  $("#action").innerHTML='<a class="btn outline" href="#teacher">Teacher view</a>';
+  $("#main").innerHTML=`<section class="check"><h1>See your result</h1><p>Enter your student ID to see your marks, grades and GPA. In this demo, try S-101 to S-105.</p><form data-do="check" novalidate><label for="roll">Student ID</label><div class="check-row"><input id="roll" name="roll" value="${esc(typed)}" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn navy">Show result</button></div>${error?`<p class="error" role="alert">${error}</p>`:""}</form></section>`;
+  $("#dialogs").innerHTML="";
+}
+const find=t=>[...students.keys()].find(r=>r.toLowerCase()===t.trim().toLowerCase());
 function home(){
-  $("#action").innerHTML='<button class="btn gold" data-open="add-dialog">Add student</button>';
+  $("#action").innerHTML='<a class="btn outline" href="#home">Student page</a><button class="btn gold" data-open="add-dialog">Add student</button>';
   const rows=[...students].map(([roll,s])=>({roll,s,r:result(s)}));
   let html="<h1>Class results</h1>";
   if(rows.length){
@@ -212,13 +233,14 @@ function home(){
   $("#dialogs").innerHTML=`<dialog id="add-dialog" aria-labelledby="t1"><form data-do="add" novalidate><h2 id="t1">Add student</h2><p class="error" role="alert" hidden></p><div class="two"><label>Roll number<input name="roll" maxlength="20" autocomplete="off"></label><label>Student name<input name="name" maxlength="60" autocomplete="off"></label></div><div id="subjects">${subjectRow()}</div><button type="button" class="btn quiet" id="add-subject">Add another subject</button>${actions("Save student")}</form></dialog>`;
   refresh();
 }
-function card(roll){
+function card(roll,own){
   const s=students.get(roll),r=result(s);
-  $("#action").innerHTML='<a class="btn outline" href="#home">All students</a>';
+  $("#action").innerHTML=own?'<button class="btn outline" id="again">Check another ID</button>':'<a class="btn outline" href="#teacher">All students</a>';
   $("#main").innerHTML=`<article class="card"><header><div><p class="kind">Result card</p><h1>${esc(s.name)}</h1><p class="roll">Roll number ${esc(roll)}</p></div><p class="big-gpa"><b data-count>${r.gpa.toFixed(2)}</b><span>GPA out of 4.00</span></p></header>
   <table><thead><tr><th>Subject</th><th>Credits</th><th>Marks</th><th>Grade</th><th>Points</th></tr></thead><tbody>${s.subjects.map(x=>{const g=grade(x.marks);return`<tr><td>${esc(x.name)}</td><td>${x.credit}</td><td>${x.marks}</td><td class="${g[1]==="F"?"fail":""}"><b>${g[1]}</b></td><td>${g[2].toFixed(1)}</td></tr>`}).join("")}</tbody></table>
   <dl class="totals"><div><dt>Total</dt><dd>${+r.total.toFixed(2)} / ${r.max}</dd></div><div><dt>Percentage</dt><dd>${r.percent.toFixed(2)}%</dd></div><div><dt>Status</dt><dd class="${r.status.toLowerCase()}">${r.status}</dd></div></dl></article>
-  <div class="card-actions"><button class="btn navy" data-open="marks-dialog">Update marks</button><button class="btn quiet" id="print">Print</button><button class="btn danger" data-open="delete-dialog">Delete</button></div>`;
+  <div class="card-actions">${own?"":'<button class="btn navy" data-open="marks-dialog">Update marks</button>'}<button class="btn quiet" id="print">Print</button>${own?"":'<button class="btn danger" data-open="delete-dialog">Delete</button>'}</div>`;
+  if(own){$("#dialogs").innerHTML="";return}
   $("#dialogs").innerHTML=`<dialog id="marks-dialog" aria-labelledby="t2"><form data-do="marks" novalidate><h2 id="t2">Update marks</h2><p class="error" role="alert" hidden></p>${s.subjects.map((x,i)=>`<div class="mark-row"><label for="m${i}">${esc(x.name)}</label><input id="m${i}" name="marks" type="number" min="0" max="100" step="any" inputmode="decimal" value="${x.marks}"><output class="live-grade" aria-label="Grade">–</output></div>`).join("")}${actions("Save marks")}</form></dialog>
   <dialog id="delete-dialog" class="small" aria-labelledby="t3"><form data-do="delete"><h2 id="t3">Delete ${esc(s.name)}?</h2><p>This removes the record from the file. It cannot be undone.</p>${actions("Delete record","danger solid")}</form></dialog>`;
   $$("#dialogs [name=marks]").forEach(i=>live(i,true));
@@ -226,9 +248,10 @@ function card(roll){
 function count(){if(calm)return;$$("[data-count]").forEach(e=>{const end=e.textContent,d=(end.split(".")[1]||"").length,t0=performance.now();const tick=n=>{const p=Math.max(0,Math.min((n-t0)/700,1));e.textContent=p<1?(end*(1-(1-p)**4)).toFixed(d):end;if(p<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)})}
 function show(){
   let h="";try{h=decodeURIComponent(location.hash.slice(1))}catch{}
-  const draw=()=>{now=students.has(h)?h:null;now?card(now):home();scrollTo(0,0);count()};
-  document.startViewTransition&&!calm&&$("#main").innerHTML?document.startViewTransition(draw):draw();
+  const draw=()=>{now=students.has(h)?h:null;now?card(now):h==="teacher"?home():student();scrollTo(0,0);count()};
+  swap(draw);
 }
+function swap(draw){document.startViewTransition&&!calm&&$("#main").innerHTML?document.startViewTransition(draw):draw()}
 function go(h,msg){$$("dialog[open]").forEach(d=>d.close());location.hash.slice(1)===h?show():location.hash=h;toast(msg)}
 function toast(m){$("#toast").innerHTML=`<p class="toast">${esc(m)}</p>`}
 function live(i,quiet){const o=$(".live-grade",i.closest(".subject,.mark-row")),m=+i.value,g=i.value!==""&&m>=0&&m<=100?grade(m)[1]:"–";if(o.textContent===g)return;o.textContent=g;o.classList.toggle("fail",g==="F");if(!calm&&!quiet)o.animate([{scale:.6},{scale:1.15},{scale:1}],260)}
@@ -242,6 +265,7 @@ document.addEventListener("click",e=>{
   else if(t.id==="add-subject"){$("#subjects").insertAdjacentHTML("beforeend",subjectRow());const r=$("#subjects").lastElementChild;r.classList.add("new");$("input",r).focus();refresh()}
   else if(t.matches(".remove")){t.closest(".subject").remove();refresh()}
   else if(t.id==="print")window.print();
+  else if(t.id==="again")swap(()=>student());
 });
 document.addEventListener("input",e=>{
   if(e.target.name==="marks")live(e.target);
@@ -249,12 +273,13 @@ document.addEventListener("input",e=>{
 });
 document.addEventListener("submit",e=>{
   e.preventDefault();const f=e.target,err=m=>{const p=$(".error",f);p.textContent=m;p.hidden=false;f.closest("dialog").scrollTop=0};
-  if(f.dataset.do==="delete"){const n=students.get(now).name;students.delete(now);return go("home",n+" was deleted.")}
+  if(f.dataset.do==="check"){const typed=f.elements.roll.value,r=find(typed);return r?swap(()=>{card(r,true);scrollTo(0,0);count()}):student(typed,"No result found for this ID. Check it and try again.")}
+  if(f.dataset.do==="delete"){const n=students.get(now).name;students.delete(now);return go("teacher",n+" was deleted.")}
   if(f.dataset.do==="marks"){const m=$$("[name=marks]",f);if(m.some(bad))return err("All marks must be numbers from 0 to 100.");students.get(now).subjects.forEach((x,i)=>x.marks=+m[i].value);return go(now,"Marks updated.")}
   const roll=f.elements.roll.value.trim(),name=f.elements.name.value.trim();
   if(!roll||!name)return err("Enter the roll number and the name.");
   if(!/^[\p{L}\p{N}-]*[\p{L}\p{N}][\p{L}\p{N}-]*$/u.test(roll))return err("Use only letters, numbers and dashes in the roll number.");
-  if(students.has(roll))return err(`Roll number ${roll} already exists.`);
+  if(find(roll))return err(`Roll number ${roll} already exists.`);
   const list=[];for(const r of $$(".subject",f)){const n=$("[name=subject]",r).value.trim(),m=$("[name=marks]",r);if(!n)return err("Every subject needs a name.");if(bad(m))return err(`Marks for ${n} must be from 0 to 100.`);list.push({name:n,credit:+$("select",r).value,marks:+m.value})}
   students.set(roll,{name,subjects:list});go(roll,name+" was added.");
 });

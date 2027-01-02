@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Student Result System, Zahid Kazim</title>
-<meta name="description" content="Enter a student’s marks and get grades and GPA straight away. A web app in Python and Flask, with a live demo.">
+<meta name="description" content="Students enter their ID to see their own grades and GPA. A web app in Python and Flask, with a live demo.">
 <link rel="canonical" href="https://zahidkazim110.github.io/portfolio/projects/student-result-system.html">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Student Result System, Zahid Kazim">
-<meta property="og:description" content="Enter a student’s marks and get grades and GPA straight away. A web app in Python and Flask, with a live demo.">
+<meta property="og:description" content="Students enter their ID to see their own grades and GPA. A web app in Python and Flask, with a live demo.">
 <meta property="og:url" content="https://zahidkazim110.github.io/portfolio/projects/student-result-system.html">
 <meta property="og:image" content="https://zahidkazim110.github.io/portfolio/img/share.png?v=7">
 <meta property="og:image:width" content="1200">
@@ -30,14 +30,14 @@
 <section class="scene middle" data-shape="result" data-tone="sun" data-side="middle">
   <div class="say">
     <h1 data-words>Student Result System</h1>
-    <p class="pop">Enter a student’s marks and get grades and GPA straight away. Try it with a sample class.</p>
+    <p class="pop">Students enter their ID to see their own grades and GPA. Teachers log in to manage the class.</p>
     <div class="row pop"><a class="btn" href="../demos/student-result-system/">Try it</a><a class="btn line" href="https://github.com/zahidkazim110/student-result-system" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/></svg>See the code</a></div>
   </div>
 </section>
 <section class="solid">
   <h2 class="shots-title" data-words>A look inside</h2>
-  <div class="shots" tabindex="0" role="region" aria-label="Student Result System screenshots"><figure><img src="../img/results-class.webp?v=7" width="600" height="1298" loading="lazy" alt="Class list with five students, average GPA and topper"><figcaption>Class list</figcaption></figure><figure><img src="../img/results-card.webp?v=7" width="600" height="1298" loading="lazy" alt="Result card of Ayesha Khan with a GPA of 3.77"><figcaption>Result card</figcaption></figure><figure><img src="../img/results-add.webp?v=7" width="600" height="1298" loading="lazy" alt="Add student form showing grade A beside 88 marks"><figcaption>Add a student</figcaption></figure><figure><img src="../img/results-marks.webp?v=7" width="600" height="1298" loading="lazy" alt="Update marks form with a grade beside each subject"><figcaption>Update marks</figcaption></figure></div>
-  <div class="blocks"><div class="pop"><h2>What it does</h2><ul><li>Works out total, percentage, grade and GPA</li><li>Shows the class average, pass and fail counts and the topper</li><li>Finds a student by name or roll number</li><li>Prints a result card</li></ul></div><div class="pop"><h2>How it works</h2><ul><li>Python checks every entry and refuses wrong marks</li><li>Flask connects the web pages to Python</li><li>Records are saved in a CSV file</li></ul></div><div class="pop"><h2>About the demo</h2><ul><li>It runs in your browser with made-up students</li><li>Changes reset when you reload</li><li>The Python version on GitHub saves them</li></ul></div></div>
+  <div class="shots" tabindex="0" role="region" aria-label="Student Result System screenshots"><figure><img src="../img/results-student.webp?v=8" width="600" height="1298" loading="lazy" alt="Student page with the ID S-103 typed in"><figcaption>Enter your ID</figcaption></figure><figure><img src="../img/results-own.webp?v=8" width="600" height="1298" loading="lazy" alt="Result card of Hina Tariq with a GPA of 3.54"><figcaption>See your own result</figcaption></figure><figure><img src="../img/results-class.webp?v=8" width="600" height="1298" loading="lazy" alt="Class list with five students, average GPA and topper"><figcaption>Teacher’s class list</figcaption></figure><figure><img src="../img/results-marks.webp?v=8" width="600" height="1298" loading="lazy" alt="Update marks form with a grade beside each subject"><figcaption>Update marks</figcaption></figure></div>
+  <div class="blocks"><div class="pop"><h2>What it does</h2><ul><li>Shows a student only the result for the ID entered</li><li>Works out total, percentage, grade and GPA</li><li>Gives teachers the class average, pass and fail counts and the topper</li><li>Prints a result card</li></ul></div><div class="pop"><h2>How it works</h2><ul><li>Python checks every entry and refuses wrong marks</li><li>Flask keeps the teacher pages behind a password</li><li>Records are saved in a CSV file</li></ul></div><div class="pop"><h2>About the demo</h2><ul><li>It runs in your browser with made-up students, S-101 to S-105</li><li>Changes reset when you reload</li><li>The Python version on GitHub saves them</li></ul></div></div>
   <p class="made pop">Made with Python, Flask, HTML, CSS and JavaScript</p>
   <a class="next" href="gesture-control.html"><small>Next project</small><span>Gesture and eye control</span></a>
 </section>
