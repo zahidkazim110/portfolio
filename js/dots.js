@@ -77,6 +77,12 @@
       line(g, "M92 166H270M92 222H206M92 278H248", 24, BLUE);
       disc(g, 292, 316, 74, CORAL); g.textAlign = "center"; word(g, "A", 292, 354, 108, WHITE);
     },
+    printer: g => {
+      box(g, 40, 14, 320, 372, 30, BLUE); box(g, 72, 84, 256, 232, 14, WHITE);
+      box(g, 72, 116, 256, 20, 4, DEEP); box(g, 168, 100, 64, 56, 10, CORAL); fill(g, "M184 156H216L200 184Z", DEEP);
+      fill(g, "M200 190L254 220V272L200 300L146 272V220Z", SUN); line(g, "M146 220L200 248L254 220M200 248V300", 9, DEEP);
+      box(g, 96, 300, 208, 16, 4, DEEP); box(g, 72, 40, 92, 24, 8, SKY); disc(g, 310, 52, 14, SUN);
+    },
     plane: g => {
       fill(g, "M390 40L20 176L130 226Z", WHITE); fill(g, "M390 40L130 226L150 340L212 262Z", SKY); fill(g, "M390 40L186 246L300 314Z", WHITE);
       line(g, "M96 292L60 322M112 350L52 396M44 262L8 290", 13, SUN);
